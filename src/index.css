@@ -29,6 +29,8 @@
   --animate-fast-flicker: flicker 0.45s linear infinite;
   --animate-fade-only: fade-only 0.4s ease-out both;
   --animate-fade-out: fade-only 0.3s ease-in reverse both;
+  --animate-cam-select: cam-select 1.4s steps(1, end) infinite;
+  --animate-monitor-up: flicker 0.4s linear 1;
 
   /* Mostly steady light with a few short dips, like a failing bulb */
   @keyframes flicker {
@@ -67,6 +69,12 @@
     45% { transform: scale(1) translate(4px, 3px); }
     60% { transform: scale(1) translate(-2px, 1px); }
     100% { opacity: 1; transform: scale(1) translate(0, 0); }
+  }
+
+  /* Selected camera button: slow on/off dimming like the game's selected camera */
+  @keyframes cam-select {
+    0% { opacity: 1; }
+    50% { opacity: 0.6; }
   }
 
   /* Opacity only (nothing moves), so it is also used with reduced motion */

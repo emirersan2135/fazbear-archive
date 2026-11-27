@@ -1,81 +1,83 @@
-// Top navigation: logo, one link per camera (from cameras.js), favorites badge,
-// the decorative night clock, and a dropdown menu on small screens.
-import { useEffect, useState } from 'react'
-import { Link, NavLink, useLocation } from 'react-router-dom'
-import { CAMERAS } from '../../utils/cameras.js'
+// Top navigation in the style of the FNaF camera system:
+// logo, a row of camera buttons (md and up), the night clock, and a MAP panel
+// with the full CameraMap (the "MAP" toggle on desktop, the menu button on phones).
+// All camera data comes from cameras.js.
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import { CAMERAS, MAP_LINES, MAP_OFFICE, MAP_ROOMS, getCameraForPath } from '../../utils/cameras.js'
 import { useFavorites } from '../../context/FavoritesContext.jsx'
+import CameraButton from '../common/CameraButton.jsx'
+import CameraMap from '../common/CameraMap.jsx'
 import NightClock from './NightClock.jsx'
 
-const MOBILE_MENU_ID = 'mobile-nav'
+const MAP_PANEL_ID = 'camera-map-panel'
 
-/** Small "6" style counter shown on the Favorites link. Hidden when 0. */
-function FavoritesBadge({ count }) {
-  if (count <= 0) return null
+/** Small monitor icon for the MAP toggle. */
+function MonitorIcon() {
   return (
-    <span className="ml-1.5 inline-flex min-w-5 items-center justify-center rounded-full bg-alarm px-1.5 text-xs font-bold leading-5 text-white">
-      {count}
-      <span className="sr-only"> saved</span>
-    </span>
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="12" rx="1" />
+      <path strokeLinecap="round" d="M8 20h8M12 16v4" />
+    </svg>
   )
 }
 
-/**
- * One camera link. NavLink passes { isActive } so the active one can be styled,
- * and it sets aria-current="page" on it automatically.
- *
- * @param {{ camera: object, favoritesCount: number, onNavigate?: () => void, mobile?: boolean }} props
- */
-function CameraLink({ camera, favoritesCount, onNavigate, mobile = false }) {
+/** Hamburger / close icon for the phone menu button. */
+function MenuIcon({ open }) {
   return (
-    <NavLink
-      to={camera.path}
-      // "end" on Home: otherwise "/" would count as active on every page.
-      end={camera.path === '/'}
-      onClick={onNavigate}
-      className={({ isActive }) =>
-        [
-          'group flex rounded px-2 transition-colors focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none',
-          mobile ? 'items-center gap-3 border-l-2 py-3' : 'flex-col items-start border-b-2 py-1.5',
-          isActive
-            ? 'border-monitor text-monitor [text-shadow:0_0_8px_rgb(91_240_138/0.5)]'
-            : 'border-transparent text-stone-300 hover:text-stone-100',
-        ].join(' ')
-      }
-    >
-      <span className="font-display text-sm leading-none tracking-wider opacity-80">CAM {camera.id}</span>
-      <span className="flex items-center text-sm font-medium">
-        {camera.label}
-        {camera.path === '/favorites' && <FavoritesBadge count={favoritesCount} />}
-      </span>
-    </NavLink>
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      {open ? <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" /> : <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />}
+    </svg>
   )
 }
 
 function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false)
+  const [mapOpen, setMapOpen] = useState(false)
   const { count } = useFavorites()
   const { pathname } = useLocation()
+  const headerRef = useRef(null)
 
-  // Close the mobile menu whenever the page changes (also covers the back button).
+  // "??" (404 page) matches no camera, so no button is active there.
+  const activeId = getCameraForPath(pathname).id
+
+  // Camera data in the shape CameraMap expects; favorites get their badge.
+  const mapCameras = CAMERAS.map((camera) => ({
+    ...camera,
+    to: camera.path,
+    badge: camera.path === '/favorites' ? count : 0,
+  }))
+
+  // Close the map on navigation (also covers the back button).
   useEffect(() => {
-    setMenuOpen(false)
+    setMapOpen(false)
   }, [pathname])
 
-  // Escape closes the mobile menu.
+  // While open: Escape and clicks outside the header close the map.
   useEffect(() => {
-    if (!menuOpen) return undefined
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [menuOpen])
+    if (!mapOpen) return undefined
 
-  const closeMenu = () => setMenuOpen(false)
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') setMapOpen(false)
+    }
+    function handlePointerDown(event) {
+      // The panel is inside the header, so clicks on the map itself don't count.
+      if (headerRef.current && !headerRef.current.contains(event.target)) setMapOpen(false)
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [mapOpen])
+
+  const toggleMap = () => setMapOpen((open) => !open)
+  const closeMap = () => setMapOpen(false)
 
   return (
-    <header className="sticky top-0 z-50 border-b border-stage-700 bg-stage-950/85 backdrop-blur-md">
-      <div className="relative mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-stage-700 bg-stage-950/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Logo */}
         <Link
           to="/"
@@ -84,62 +86,112 @@ function Navbar() {
           className="flex shrink-0 items-center gap-2 rounded focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none"
         >
           <img src="/favicon.svg" alt="" width="36" height="36" className="size-9" />
-          {/* Text hidden on medium screens only, where the six links need the room */}
+          {/* Text hidden on medium screens only, where the camera row needs the room */}
           <span className="font-display text-2xl leading-none text-spotlight sm:text-3xl md:hidden lg:inline">
             Fazbear Archive
           </span>
         </Link>
 
-        {/* Desktop links */}
+        {/* Desktop: a row of camera buttons with their page names */}
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-1 lg:gap-2">
+          <ul className="flex items-start gap-2 lg:gap-3">
             {CAMERAS.map((camera) => (
               <li key={camera.id}>
-                <CameraLink camera={camera} favoritesCount={count} />
+                <CameraButton
+                  to={camera.path}
+                  id={camera.id}
+                  label={camera.label}
+                  active={camera.id === activeId}
+                  badge={camera.path === '/favorites' ? count : 0}
+                  showCaption
+                />
               </li>
             ))}
           </ul>
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 sm:gap-3">
           <NightClock />
 
-          {/* Mobile menu button */}
+          {/* Desktop: MAP toggle, like flipping up the monitor */}
           <button
             type="button"
-            onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={menuOpen}
-            aria-controls={MOBILE_MENU_ID}
-            className="inline-flex size-10 items-center justify-center rounded border border-stage-600 text-stone-200 hover:bg-stage-800 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none md:hidden"
+            onClick={toggleMap}
+            aria-expanded={mapOpen}
+            aria-controls={MAP_PANEL_ID}
+            className={`hidden items-center gap-1.5 border-2 px-2 py-1 font-display text-lg leading-none transition-colors focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none md:inline-flex ${
+              mapOpen ? 'border-monitor bg-monitor text-stage-950' : 'border-stone-300 text-stone-100 hover:border-monitor'
+            }`}
           >
-            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              {menuOpen ? (
-                <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
-              ) : (
-                <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />
-              )}
-            </svg>
+            <MonitorIcon />
+            MAP
+          </button>
+
+          {/* Phones: menu button opens the same map panel */}
+          <button
+            type="button"
+            onClick={toggleMap}
+            aria-label={mapOpen ? 'Close camera map' : 'Open camera map'}
+            aria-expanded={mapOpen}
+            aria-controls={MAP_PANEL_ID}
+            className="inline-flex size-11 items-center justify-center rounded border border-stage-600 text-stone-200 hover:bg-stage-800 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none md:hidden"
+          >
+            <MenuIcon open={mapOpen} />
           </button>
         </div>
-
-        {/* Mobile dropdown panel (absolute, so opening it causes no layout shift) */}
-        {menuOpen && (
-          <nav
-            id={MOBILE_MENU_ID}
-            aria-label="Main"
-            className="absolute inset-x-0 top-full animate-fade-in border-b border-stage-700 bg-stage-950/95 px-4 py-3 backdrop-blur-md md:hidden"
-          >
-            <ul className="flex flex-col gap-1">
-              {CAMERAS.map((camera) => (
-                <li key={camera.id}>
-                  <CameraLink camera={camera} favoritesCount={count} onNavigate={closeMenu} mobile />
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
       </div>
+
+      {/* Map panel: absolute under the bar, so opening it never shifts the page.
+          It scrolls itself if the screen is short. */}
+      {mapOpen && (
+        <div
+          id={MAP_PANEL_ID}
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-stage-700 bg-stage-950/95 backdrop-blur-md motion-safe:animate-monitor-up"
+        >
+          <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
+            <CameraMap
+              cameras={mapCameras}
+              activeId={activeId}
+              rooms={MAP_ROOMS}
+              lines={MAP_LINES}
+              office={MAP_OFFICE}
+              onNavigate={closeMap}
+              size="full"
+            />
+
+            {/* Phones: the same links as a plain list, so navigation never depends on the map graphic */}
+            <nav aria-label="Camera list" className="mt-3 md:hidden">
+              <ul className="grid grid-cols-2 gap-2">
+                {CAMERAS.map((camera) => {
+                  const active = camera.id === activeId
+                  const badge = camera.path === '/favorites' ? count : 0
+                  return (
+                    <li key={camera.id}>
+                      <Link
+                        to={camera.path}
+                        onClick={closeMap}
+                        aria-current={active ? 'page' : undefined}
+                        className={`flex min-h-11 items-center gap-2 border px-3 text-sm focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none ${
+                          active ? 'border-monitor text-monitor' : 'border-stage-600 text-stone-200 hover:border-stone-400'
+                        }`}
+                      >
+                        <span className="font-display text-base text-stone-400">CAM {camera.id}</span>
+                        {camera.label}
+                        {badge > 0 && (
+                          <span className="ml-auto rounded-full bg-alarm px-1.5 text-xs font-bold leading-5 text-white">
+                            {badge}
+                            <span className="sr-only"> saved</span>
+                          </span>
+                        )}
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </nav>
+          </div>
+        </div>
+      )}
     </header>
   )
 }
