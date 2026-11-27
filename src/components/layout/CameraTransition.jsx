@@ -1,7 +1,7 @@
 // Camera-switch effect: a short burst of static with the camera label every
 // time the page (pathname) changes, and once on the first load.
 //
-// A note from me (Emir): almost the whole of FNaF is played through the camera
+// A note from me : almost the whole of FNaF is played through the camera
 // monitor. You switch from camera to camera to keep an eye on the animatronics.
 // Each section of this site is a camera, so I wanted changing pages to feel
 // like switching cameras: a short moment of static, then the new feed.

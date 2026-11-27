@@ -1,6 +1,6 @@
 // Decorative FNaF-style HUD in the navbar: in-game hour, power left and a usage bar.
 //
-// A note from me (Emir): in Five Nights at Freddy's you are the night guard and
+// A note from me: in Five Nights at Freddy's you are the night guard and
 // you have to survive from 12 AM until 6 AM. The doors and lights use power, and
 // the power slowly runs out during the night. I wanted the site to feel like a
 // shift, so the clock starts at 12 AM when you open it and moves toward 6 AM

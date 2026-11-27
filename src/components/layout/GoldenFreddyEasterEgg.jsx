@@ -3,7 +3,7 @@
 // Clicking him starts a short jumpscare ("IT'S ME") and he is gone for the rest
 // of the session. Testing: add ?golden=1 to the URL and he always appears.
 //
-// A note from me (Emir): in the first FNaF game, Golden Freddy is a rare and
+// A note from me: in the first FNaF game, Golden Freddy is a rare and
 // mysterious appearance, almost like a hallucination. He can suddenly appear in
 // your office, and "IT'S ME" is one of the most recognizable messages of the
 // whole series. I wanted the archive to have its own rare Golden Freddy: most

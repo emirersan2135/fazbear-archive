@@ -1,6 +1,6 @@
 // Easter egg: typing 1987 anywhere (outside form fields) shows a short glitch.
 //
-// A note from me (Emir): "The Bite of '87" is a mysterious incident that Phone
+// A note from me : "The Bite of '87" is a mysterious incident that Phone
 // Guy mentions in his recorded messages in the first game. The game never
 // clearly says which animatronic caused it, and fans still argue about it, so
 // the site doesn't name anyone either. I just liked the idea that typing the
