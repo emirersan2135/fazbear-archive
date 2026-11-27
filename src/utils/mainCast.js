@@ -1,3 +1,11 @@
+// A note from me (Emir):
+// Five Nights at Freddy's (2014, Scott Cawthon) is a survival horror game where
+// you are a night guard at Freddy Fazbear's Pizza, trying to survive until 6 AM
+// while the animatronics move around. The API knows 377 characters, but many of
+// them are AR skins, prototypes and small minor sprites. I wanted a fan or a
+// newcomer to open the site and see the characters they actually know, so I
+// show only the 53 most recognizable ones, from the original four to Security Breach.
+//
 // "Main Cast" configuration. Curated by name. All displayed data still comes from the API.
 //
 // Why this list exists: the API has ~377 characters, including AR skins,
