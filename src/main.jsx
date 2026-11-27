@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { FavoritesProvider } from './context/FavoritesContext.jsx'
 import { GuardProvider } from './context/GuardContext.jsx'
+import { SoundProvider } from './context/SoundContext.jsx'
 // Global styles: Tailwind, theme tokens, custom utilities.
 import './index.css'
 
@@ -17,7 +18,10 @@ createRoot(document.getElementById('root')).render(
       <FavoritesProvider>
         {/* The guard who signed the night shift contract (navbar + home page) */}
         <GuardProvider>
-          <App />
+          {/* Global sound setting (navbar speaker): phone ring and music box */}
+          <SoundProvider>
+            <App />
+          </SoundProvider>
         </GuardProvider>
       </FavoritesProvider>
     </BrowserRouter>

@@ -15,7 +15,7 @@ function Layout() {
   return (
     // The camera map panel's open state is shared by the navbar and the office's CRT monitor.
     <CameraMapProvider>
-    <div className="checkered-floor flex min-h-screen flex-col">
+    <div className="pizzeria-floor flex min-h-screen flex-col">
       {/* Keyboard users can jump past the navbar. Hidden until it gets focus. */}
       <a
         href="#main-content"
@@ -31,6 +31,11 @@ function Layout() {
         <Outlet />
       </main>
 
+      {/* Faint red/black checkered strip above the footer, like the pizzeria walls */}
+      <div
+        aria-hidden="true"
+        className="h-3 bg-[conic-gradient(#6f1414_25%,#0b0b0b_0_50%,#6f1414_0_75%,#0b0b0b_0)] bg-size-[12px_12px] opacity-40"
+      />
       <Footer />
 
       {/* Global extras: they render nothing (or fixed overlays) */}

@@ -14,14 +14,14 @@ function Footer() {
           <p className="font-display text-2xl leading-none text-spotlight">Fazbear Archive</p>
           <p>
             Data from the unofficial FNaF API:{' '}
-            <a href="https://fnaf-api.pages.dev/" target="_blank" rel="noreferrer" className={EXTERNAL_LINK_CLASS}>
+            <a href="https://fnaf-api.pages.dev/" target="_blank" rel="noopener noreferrer" className={EXTERNAL_LINK_CLASS}>
               API docs
             </a>{' '}
             ·{' '}
             <a
               href="https://github.com/emilia-gomes2008/fnaf-api"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className={EXTERNAL_LINK_CLASS}
             >
               GitHub

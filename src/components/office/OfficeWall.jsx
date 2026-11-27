@@ -1,6 +1,6 @@
-// Back wall of the office: the "CELEBRATE!" poster with Freddy, Bonnie and
-// Chica (API images), children's crayon drawings, the three newspaper
-// clippings and the HELP WANTED ad. The clippings and the ad are buttons.
+// Back wall of the office: the torn, crooked "CELEBRATE!" poster with Freddy,
+// Bonnie and Chica (API images), faded children's crayon drawings, the three
+// newspaper clippings and the HELP WANTED ad. The clippings and the ad are buttons.
 import ApiImage from '../common/ApiImage.jsx'
 import OfficeObject from './OfficeObject.jsx'
 
@@ -13,7 +13,7 @@ const DRAWINGS = [
 ]
 
 function Doodle({ type }) {
-  // Crayon colors, thick round strokes, like a child's drawing.
+  // Crayon colors, thick round strokes, like a child's drawing (faded by the parent).
   const common = { fill: 'none', strokeWidth: 3, strokeLinecap: 'round', strokeLinejoin: 'round' }
   return (
     <svg viewBox="0 0 40 40" aria-hidden="true" className="size-full">
@@ -69,18 +69,24 @@ function OfficeWall({ band, onOpenClipping, onOpenHelpWanted }) {
 
   return (
     <>
-      {/* CELEBRATE! poster */}
-      <div className="absolute top-[7%] left-[40%] z-10 h-[30%] w-[20%] -rotate-1 border-[0.35cqw] border-[#0b1f4d] bg-[linear-gradient(180deg,#1d3a8a,#122a63)] p-[0.6cqw] shadow-[0.4cqw_0.6cqw_1cqw_rgb(0_0_0/0.7)]">
-        <p className="text-center font-pixel text-[1.25cqw] leading-none text-yellow-300 [text-shadow:0.15cqw_0.15cqw_0_#b91c1c]">
-          CELEBRATE!
-        </p>
-        <div className="mt-[0.6cqw] grid grid-cols-3 gap-[0.3cqw]">
-          {posterBand.map((character, index) => (
-            <div key={character?.id ?? index} className="overflow-hidden bg-[#0b1f4d]">
-              {character && <ApiImage path={character.img} alt="" aspect="portrait" fit="cover" />}
-            </div>
-          ))}
+      {/* CELEBRATE! poster: below the lamp (the whole word stays readable),
+          crooked, with a torn bottom-right corner and a strip of tape */}
+      <div className="absolute top-[8%] left-[40%] z-10 h-[30%] w-[20%] -rotate-3 drop-shadow-[0.4cqw_0.6cqw_0.6cqw_rgb(0_0_0/0.8)]">
+        <div className="relative size-full border-[0.35cqw] border-[#0b1f4d] bg-[linear-gradient(180deg,#1b3272,#11234f)] p-[0.6cqw] [clip-path:polygon(0_0,100%_0,100%_72%,94%_78%,97%_84%,88%_90%,91%_96%,82%_100%,0_100%)]">
+          <p className="text-center font-pixel text-[1.25cqw] leading-none text-yellow-300 [text-shadow:0.15cqw_0.15cqw_0_#b91c1c]">
+            CELEBRATE!
+          </p>
+          <div className="mt-[0.6cqw] grid grid-cols-3 gap-[0.3cqw]">
+            {posterBand.map((character, index) => (
+              <div key={character?.id ?? index} className="overflow-hidden bg-[#0b1f4d]">
+                {character && <ApiImage path={character.img} alt="" aspect="portrait" fit="cover" />}
+              </div>
+            ))}
+          </div>
+          {/* Faded, water-damaged paper */}
+          <span className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_20%_85%,rgb(120_100_60/0.35),transparent),linear-gradient(180deg,transparent_60%,rgb(40_30_15/0.35))]" />
         </div>
+        <span className="absolute -top-[0.6cqw] left-[38%] h-[1.4cqw] w-[24%] rotate-6 bg-stone-300/40" />
       </div>
 
       {/* Crayon drawings */}
@@ -88,10 +94,13 @@ function OfficeWall({ band, onOpenClipping, onOpenHelpWanted }) {
         <div
           key={drawing.doodle}
           aria-hidden="true"
-          className={`absolute z-10 h-[10%] w-[5.5%] ${drawing.rotate} bg-stone-100 p-[0.3cqw] shadow-[0.2cqw_0.3cqw_0.5cqw_rgb(0_0_0/0.6)]`}
+          className={`absolute z-10 h-[10%] w-[5.5%] ${drawing.rotate} bg-[linear-gradient(160deg,#cdbd8c,#a8965f)] p-[0.3cqw] shadow-[0.2cqw_0.3cqw_0.5cqw_rgb(0_0_0/0.6)]`}
           style={{ left: `${drawing.x}%`, top: `${drawing.y}%` }}
         >
-          <Doodle type={drawing.doodle} />
+          {/* Old, yellowed paper with faded crayon */}
+          <span className="block size-full opacity-55 saturate-50">
+            <Doodle type={drawing.doodle} />
+          </span>
         </div>
       ))}
 

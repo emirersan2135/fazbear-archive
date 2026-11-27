@@ -32,13 +32,13 @@ import ClassifiedsPage from '../components/home/ClassifiedsPage.jsx'
 import NightShiftContract from '../components/home/NightShiftContract.jsx'
 import PhoneGuyCall from '../components/home/PhoneGuyCall.jsx'
 import EmployeeHandbook from '../components/home/EmployeeHandbook.jsx'
+import CharacterFileModal from '../components/home/CharacterFileModal.jsx'
 
 // "Five Nights at Freddy's Wiki: Survive the Night, Uncover the Truth" -> two lines.
 const [TITLE, SUBTITLE] = INTRO_HEADING.split(':').map((part) => part.trim())
 
 const PHONE_DELAY_MS = 5000
 const PHONE_SESSION_KEY = 'fazbear-phone-call:v1'
-const HINTS = ['Click the newspapers', 'Sign the contract', 'Answer the phone', 'Use the doors and lights']
 
 // The automatic call happens once per browser session (the desk phone can always replay it).
 function phoneAlreadyRang() {
@@ -86,10 +86,23 @@ function HomePage() {
   )
   const games = useMemo(() => groupLocationsByGame(locationsRequest.data ?? []), [locationsRequest.data])
 
-  // Which modal is open: null, or { type, index? }. One Modal shows all of them.
+  // Which modal is open: null, or { type, index?, name? }. One Modal shows all of them.
   const [modal, setModal] = useState(null)
   const closeModal = () => setModal(null)
   const openClipping = (index) => setModal({ type: 'clipping', index })
+  const openPhone = () => phoneMessages.length > 0 && setModal({ type: 'phone' })
+
+  // "Use the doors and lights": a new number makes the scene focus the left
+  // DOOR button and highlight both door panels again.
+  const [doorsHintKey, setDoorsHintKey] = useState(0)
+
+  // The hint chips under the scene are real shortcuts.
+  const hints = [
+    { label: 'Click the newspapers', onClick: () => openClipping(0) },
+    { label: 'Sign the contract', onClick: () => setModal({ type: 'contract' }) },
+    { label: 'Answer the phone', onClick: openPhone, disabled: phoneMessages.length === 0 },
+    { label: 'Use the doors and lights', onClick: () => setDoorsHintKey((key) => key + 1) },
+  ]
 
   // Phone Guy calls ~5 s after the page opens, once per session, and only when
   // his messages loaded and no other modal is open.
@@ -111,6 +124,14 @@ function HomePage() {
   }
 
   function renderModalContent() {
+    if (modal.type === 'character') {
+      const character = cast[modal.name]
+      return {
+        title: 'Personnel file',
+        size: 'lg',
+        content: character ? <CharacterFileModal character={character} onNavigate={closeModal} /> : null,
+      }
+    }
     if (modal.type === 'clipping') {
       const total = LORE_CLIPPINGS.length
       const clipping = LORE_CLIPPINGS[modal.index]
@@ -200,20 +221,28 @@ function HomePage() {
 
         <OfficeScene
           cast={cast}
-          quotes={quotesRequest.data}
+          onOpenCharacter={(name) => setModal({ type: 'character', name })}
           onOpenClipping={openClipping}
           onOpenHelpWanted={() => setModal({ type: 'classifieds' })}
           onOpenContract={() => setModal({ type: 'contract' })}
-          onOpenPhone={() => phoneMessages.length > 0 && setModal({ type: 'phone' })}
+          onOpenPhone={openPhone}
           onOpenMonitor={openMonitor}
           onOpenHandbook={() => setModal({ type: 'handbook' })}
+          doorsHintKey={doorsHintKey}
         />
       </div>
 
       <ul aria-label="Things to try" className="flex flex-wrap gap-2">
-        {HINTS.map((hint) => (
-          <li key={hint} className="border-2 border-stage-600 bg-black px-2 py-1.5 font-pixel text-[9px] leading-none text-stone-300 sm:text-[10px]">
-            {hint}
+        {hints.map((hint) => (
+          <li key={hint.label}>
+            <button
+              type="button"
+              onClick={hint.onClick}
+              disabled={hint.disabled}
+              className={BUTTON_PIXEL}
+            >
+              {hint.label}
+            </button>
           </li>
         ))}
       </ul>
@@ -240,7 +269,7 @@ function HomePage() {
         onClose={closeModal}
         title={modalView?.title ?? ''}
         size={modalView?.size}
-        contentKey={modal ? `${modal.type}-${modal.index ?? ''}` : ''}
+        contentKey={modal ? `${modal.type}-${modal.index ?? modal.name ?? ''}` : ''}
       >
         {modalView?.content}
       </Modal>

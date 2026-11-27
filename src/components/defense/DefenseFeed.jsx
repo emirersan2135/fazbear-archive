@@ -2,16 +2,16 @@
 // detail (mask, flashlight or music box), the controls and the caption.
 // Each effect is one timeline of named steps (useTimedSequence); the current
 // step decides what every layer shows. All timers are cleared on unmount.
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import ApiImage from '../common/ApiImage.jsx'
 import DefenseButton from './DefenseButton.jsx'
 import MusicBoxControl from './MusicBoxControl.jsx'
-import SoundToggle from './SoundToggle.jsx'
 import MaskOverlay from './MaskOverlay.jsx'
 import FlashlightOverlay from './FlashlightOverlay.jsx'
 import { getDefenseForCharacter } from '../../utils/defenses.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
-import { playMusicBoxArpeggio, playWindTick } from '../../utils/musicBoxSound.js'
+import { playMusicBoxArpeggio, playWindTick } from '../../utils/sound.js'
+import { useSound } from '../../context/SoundContext.jsx'
 import { useTimedSequence } from '../../hooks/useTimedSequence.js'
 import { useHoldToFill } from '../../hooks/useHoldToFill.js'
 
@@ -115,7 +115,8 @@ function DefenseFeed({ character, camLabel }) {
   const reducedMotion = prefersReducedMotion()
   const steps = SEQUENCES[defense.id][reducedMotion ? 'reduced' : 'normal']
   const { step, stepIndex, running, start } = useTimedSequence(steps)
-  const [soundOn, setSoundOn] = useState(false)
+  // Global sound setting (navbar speaker), shared with the phone ring.
+  const { soundOn } = useSound()
 
   // Music box only: press-and-hold winding. Full -> the calm sequence starts.
   const winder = useHoldToFill({
@@ -183,15 +184,12 @@ function DefenseFeed({ character, camLabel }) {
       {/* Controls */}
       <div className="mt-1 flex flex-wrap items-center gap-3">
         {defense.id === 'musicBox' ? (
-          <>
-            <MusicBoxControl
-              progress={winder.progress}
-              onHoldStart={winder.startHold}
-              onHoldEnd={winder.stopHold}
-              disabled={running}
-            />
-            <SoundToggle enabled={soundOn} onChange={setSoundOn} />
-          </>
+          <MusicBoxControl
+            progress={winder.progress}
+            onHoldStart={winder.startHold}
+            onHoldEnd={winder.stopHold}
+            disabled={running}
+          />
         ) : (
           <DefenseButton defense={defense} onClick={start} disabled={running} />
         )}

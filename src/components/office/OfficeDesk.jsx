@@ -1,6 +1,7 @@
-// The desk in front of the guard: CRT monitors, the spinning desk fan, a
-// striped soda cup, crumpled papers, the pink contract, the phone and the
-// employee handbook. The contract, phone, a monitor and the handbook are buttons.
+// The desk in front of the guard: CRT monitors with tangled cables, the
+// spinning desk fan, soda cups (one tipped over), crumpled papers, the pink
+// contract, the phone and the employee handbook. The contract, phone, a
+// monitor and the handbook are buttons.
 import OfficeObject from './OfficeObject.jsx'
 
 /** Old CRT monitor: a boxy screen with a green glow (and static when it is "on"). */
@@ -12,6 +13,39 @@ function CrtMonitor({ label }) {
         {label && <span className="relative font-pixel text-[0.9cqw] text-monitor">{label}</span>}
       </span>
       <span className="mx-auto mt-[0.4cqw] h-[0.6cqw] w-1/3 rounded-sm bg-[#1a1613]" />
+    </span>
+  )
+}
+
+// Crumpled papers on the desk and the floor: [x, y, size] in percent.
+const CRUMPLED_PAPERS = [
+  [77.5, 80, 2.2],
+  [60, 90, 1.8],
+  [33, 92, 2],
+  [52, 86, 1.5],
+  [74, 91, 1.7],
+  [26.5, 90, 1.4],
+  [9, 88, 2.4],
+  [88, 86, 2],
+]
+
+// Striped soda cups; the second one has tipped over.
+const SODA_CUPS = [
+  { x: 50.5, y: 64, tipped: false },
+  { x: 65.5, y: 83, tipped: true },
+]
+
+/** Striped soda cup with a straw (the straw is a separate element so the cup's clip-path does not cut it). */
+function SodaCup({ x, y, tipped }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`absolute z-20 h-[11%] w-[2.6%] ${tipped ? 'origin-bottom rotate-[80deg]' : ''}`}
+      style={{ left: `${x}%`, top: `${y}%` }}
+    >
+      <span className="absolute -top-[45%] left-[55%] h-[55%] w-[12%] rotate-12 bg-stone-300" />
+      <span className="absolute inset-0 [clip-path:polygon(0_0,100%_0,85%_100%,15%_100%)] bg-[repeating-linear-gradient(90deg,#9f2a2a_0,#9f2a2a_0.4cqw,#d6d3d1_0.4cqw,#d6d3d1_0.8cqw)]" />
+      {tipped && <span className="absolute top-[40%] -left-[160%] h-[25%] w-[170%] rounded-full bg-[#3b1d12]/70" />}
     </span>
   )
 }
@@ -52,25 +86,38 @@ function OfficeDesk({ onOpenContract, onOpenPhone, onOpenMonitor, onOpenHandbook
       />
       <div aria-hidden="true" className="absolute top-[72%] left-[19.4%] z-10 h-[0.6%] w-[61.2%] bg-[#6b543f]" />
 
-      {/* Decorative second monitor, soda cup and crumpled papers */}
+      {/* Decorative second monitor */}
       <div aria-hidden="true" className="absolute top-[58%] left-[56%] z-20 h-[20%] w-[10%]">
         <CrtMonitor />
       </div>
-      <div
+
+      {/* Monitor cables, tangled over the desk edge. viewBox 160x90 = the 16:9 scene. */}
+      <svg
+        viewBox="0 0 160 90"
+        preserveAspectRatio="none"
         aria-hidden="true"
-        className="absolute top-[64%] left-[50.5%] z-20 h-[11%] w-[2.6%] [clip-path:polygon(0_0,100%_0,85%_100%,15%_100%)] bg-[repeating-linear-gradient(90deg,#dc2626_0,#dc2626_0.4cqw,#f5f5f4_0.4cqw,#f5f5f4_0.8cqw)]"
-      />
-      {/* Straw */}
-      <span aria-hidden="true" className="absolute top-[59%] left-[51.9%] z-20 h-[6%] w-[0.3%] rotate-12 bg-stone-200" />
-      {[
-        [77.5, 80, 2.2],
-        [60, 90, 1.8],
-        [33, 92, 2],
-      ].map(([x, y, size]) => (
+        className="pointer-events-none absolute inset-0 z-[15] size-full"
+        fill="none"
+        stroke="#0b0a09"
+        strokeWidth="0.55"
+        strokeLinecap="round"
+      >
+        <path d="M53 70C50 74 46 70 43 74C41 77 44 80 40 84C38 87 39 89 37 90" />
+        <path d="M55 70C57 75 52 78 55 81C58 84 52 87 54 90" />
+        <path d="M96 70C99 74 103 72 104 76C105 79 101 82 104 86" />
+        <path d="M58 72C70 76 80 70 90 74" />
+      </svg>
+
+      {SODA_CUPS.map((cup) => (
+        <SodaCup key={cup.x} {...cup} />
+      ))}
+
+      {/* Crumpled papers */}
+      {CRUMPLED_PAPERS.map(([x, y, size]) => (
         <span
           key={`${x}-${y}`}
           aria-hidden="true"
-          className="absolute z-20 rounded-[40%_60%_55%_45%] bg-[radial-gradient(circle_at_35%_35%,#f5f5f4,#a8a29e)] shadow-[0.2cqw_0.3cqw_0.4cqw_rgb(0_0_0/0.6)]"
+          className="absolute z-20 rounded-[40%_60%_55%_45%] bg-[radial-gradient(circle_at_35%_35%,#d6d3d1,#78716c)] shadow-[0.2cqw_0.3cqw_0.4cqw_rgb(0_0_0/0.6)]"
           style={{ left: `${x}%`, top: `${y}%`, width: `${size}%`, height: `${size * 1.6}%` }}
         />
       ))}

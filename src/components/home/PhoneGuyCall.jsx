@@ -5,9 +5,12 @@
 // start of each night. He explains the job, and by accident he tells you a lot
 // of the lore too. So the office calls you when you arrive, and only Phone
 // Guy's own messages from the API are played, nothing else.
+//
+// While it rings, an old telephone bell plays (Web Audio, see usePhoneRing).
 import { useEffect, useState } from 'react'
 import PixelDialog from '../common/PixelDialog.jsx'
 import { BUTTON_PIXEL } from '../common/buttonStyles.js'
+import { usePhoneRing } from '../../hooks/usePhoneRing.js'
 
 const DECLINE_CLOSE_MS = 1200
 
@@ -31,6 +34,8 @@ function PhoneIcon() {
  */
 function PhoneGuyCall({ messages, onClose }) {
   const [status, setStatus] = useState('ringing') // ringing | answered | declined
+  // Rings only while the status is "ringing"; Answer/Decline/closing stop it.
+  const { needsTap, enableSound } = usePhoneRing(status === 'ringing')
 
   // "Call declined." stays for a moment, then the modal closes.
   useEffect(() => {
@@ -73,6 +78,12 @@ function PhoneGuyCall({ messages, onClose }) {
               Decline
             </button>
           </div>
+          {/* The browser blocked the sound until the visitor interacts with the page */}
+          {needsTap && (
+            <button type="button" onClick={enableSound} className={BUTTON_PIXEL}>
+              <span aria-hidden="true">🔊</span> Tap for sound
+            </button>
+          )}
         </>
       ) : (
         <p role="status" className="font-pixel text-sm text-stone-300">

@@ -41,6 +41,8 @@
   --animate-lamp-flicker: flicker 0.7s linear 1;
   --animate-signature: signature 1.6s ease-in-out forwards;
   --animate-pen: pen 1.6s ease-in-out forwards;
+  --animate-light-dip: light-dip 11s linear infinite;
+  --animate-door-hint: fade-away 2.4s ease-out both;
 
   /* Mostly steady light with a few short dips, like a failing bulb */
   @keyframes flicker {
@@ -125,6 +127,20 @@
     100% { left: 88%; transform: translateY(0) rotate(-8deg); opacity: 0.85; }
   }
 
+  /* A dark layer over the office: now and then the power dips for a moment */
+  @keyframes light-dip {
+    0%, 62%, 71%, 100% { opacity: 0; }
+    64% { opacity: 0.55; }
+    66% { opacity: 0.15; }
+    68% { opacity: 0.45; }
+  }
+
+  /* Visible, then fades out (the highlight around the door buttons) */
+  @keyframes fade-away {
+    0%, 55% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
   /* Opacity only (nothing moves), so it is also used with reduced motion */
   @keyframes fade-only {
     from { opacity: 0; }
@@ -179,15 +195,49 @@
   border-radius: 2px;
 }
 
-/* Very faint pizzeria checkerboard floor */
-@utility checkered-floor {
-  background-image: conic-gradient(
-    rgb(255 255 255 / 0.025) 25%,
-    transparent 0 50%,
-    rgb(255 255 255 / 0.025) 0 75%,
-    transparent 0
-  );
-  background-size: 48px 48px;
+/* Site background: a very faint checkerboard floor with party hats, pizza
+   slices, stars and confetti scattered on top, like the dining area of a
+   pizzeria. The SVG tile is drawn at 6% opacity so text contrast is not affected. */
+@utility pizzeria-floor {
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280' viewBox='0 0 280 280'%3E%3Cg opacity='0.06'%3E%3Cg transform='translate(30 40) rotate(-14)'%3E%3Cpath d='M0 40L14 0L28 40Z' fill='%23f6b93b'/%3E%3Cpath d='M5 27h18M9 14h10' stroke='%23ff3b3b' stroke-width='3'/%3E%3Ccircle cx='14' cy='0' r='3.5' fill='%23ff3b3b'/%3E%3C/g%3E%3Cg transform='translate(180 30) rotate(18)'%3E%3Cpath d='M0 0L40 0L20 44Z' fill='%23f6b93b'/%3E%3Cpath d='M0 0H40' stroke='%23c2410c' stroke-width='6'/%3E%3Ccircle cx='14' cy='10' r='4' fill='%23ff3b3b'/%3E%3Ccircle cx='25' cy='19' r='3.5' fill='%23ff3b3b'/%3E%3C/g%3E%3Cpath transform='translate(120 150)' d='M10 0l3 7 7.5.5-5.7 4.6 2 7.3-6.8-4.1-6.8 4.1 2-7.3L0 7.5 7 7z' fill='%23f5f5f4'/%3E%3Cg transform='translate(205 175) rotate(10)'%3E%3Cpath d='M0 40L14 0L28 40Z' fill='%235bf08a'/%3E%3Cpath d='M5 27h18M9 14h10' stroke='%23f5f5f4' stroke-width='3'/%3E%3C/g%3E%3Cg transform='translate(40 190) rotate(-30)'%3E%3Cpath d='M0 0L36 0L18 40Z' fill='%23f6b93b'/%3E%3Cpath d='M0 0H36' stroke='%23c2410c' stroke-width='5'/%3E%3Ccircle cx='17' cy='12' r='3.5' fill='%23ff3b3b'/%3E%3C/g%3E%3Cpath transform='translate(235 105) scale(0.7)' d='M10 0l3 7 7.5.5-5.7 4.6 2 7.3-6.8-4.1-6.8 4.1 2-7.3L0 7.5 7 7z' fill='%23f6b93b'/%3E%3Crect x='95' y='35' width='8' height='3' fill='%235bf08a' transform='rotate(30 99 36)'/%3E%3Crect x='140' y='95' width='8' height='3' fill='%23ff3b3b' transform='rotate(-40 144 96)'/%3E%3Crect x='70' y='120' width='7' height='3' fill='%23f6b93b' transform='rotate(70 73 121)'/%3E%3Crect x='250' y='250' width='8' height='3' fill='%23f5f5f4' transform='rotate(15 254 251)'/%3E%3Crect x='160' y='240' width='7' height='3' fill='%235bf08a' transform='rotate(-20 163 241)'/%3E%3Crect x='20' y='110' width='8' height='3' fill='%23ff3b3b' transform='rotate(50 24 111)'/%3E%3C/g%3E%3C/svg%3E"),
+    conic-gradient(
+      rgb(255 255 255 / 0.025) 25%,
+      transparent 0 50%,
+      rgb(255 255 255 / 0.025) 0 75%,
+      transparent 0
+    );
+  background-size: 280px 280px, 48px 48px;
+}
+
+/* Soft glow outline for everything clickable in the office. It pulses slowly
+   (a static glow with reduced motion) and gets stronger on hover/focus.
+   The color can be changed per element with [--glow-color:...]. */
+@utility clickable-glow {
+  filter: drop-shadow(0 0 1px var(--glow-color, #5bf08a))
+    drop-shadow(0 0 0.45cqw color-mix(in srgb, var(--glow-color, #5bf08a) 65%, transparent));
+
+  &:hover,
+  &:focus-visible {
+    animation: none;
+    filter: drop-shadow(0 0 1px var(--glow-color, #5bf08a)) drop-shadow(0 0 0.5cqw var(--glow-color, #5bf08a))
+      drop-shadow(0 0 1.4cqw color-mix(in srgb, var(--glow-color, #5bf08a) 60%, transparent));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: glow-pulse 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 1px color-mix(in srgb, var(--glow-color, #5bf08a) 70%, transparent))
+      drop-shadow(0 0 0.2cqw color-mix(in srgb, var(--glow-color, #5bf08a) 40%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 1px var(--glow-color, #5bf08a))
+      drop-shadow(0 0 0.8cqw color-mix(in srgb, var(--glow-color, #5bf08a) 80%, transparent));
+  }
 }
 
 /* Base element styles */
@@ -223,6 +273,9 @@
   }
   .animate-fade-out {
     animation-duration: 0.3s !important;
+  }
+  .animate-door-hint {
+    animation-duration: 2.4s !important;
   }
   .motion-fade {
     transition-duration: 500ms !important;

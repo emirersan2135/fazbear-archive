@@ -19,7 +19,9 @@ const STORAGE_KEY = 'fazbear-golden-freddy:v1' // "rolled" or "dismissed"
 const CHANCE = 1 / 8
 const APPEAR_DELAY_MS = 4000
 
-const CORNER_CLASSES = ['top-20 left-3', 'top-20 right-3', 'bottom-3 left-3', 'bottom-3 right-3']
+// Top corners and the middle of the sides only: a fixed image in a bottom corner
+// would cover the footer links when the page is scrolled to the end.
+const CORNER_CLASSES = ['top-20 left-3', 'top-20 right-3', 'top-1/2 left-3', 'top-1/2 right-3']
 
 // Jumpscare timeline: each phase -> [next phase, how long this phase lasts in ms].
 // About 2.5-2.8 seconds in total.

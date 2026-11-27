@@ -1,0 +1,156 @@
+// All sound on the site, made with the browser's Web Audio API (no audio files,
+// no libraries): the music box notes on the Puppet's page and the ringing desk
+// phone on the home page. Whether sound plays at all is the global setting in
+// SoundContext. Nothing here ever throws: without Web Audio the site stays silent.
+
+// C major pentatonic, high octave: sounds like a small music box.
+// A generic rising arpeggio, not a melody from any game.
+const MUSIC_BOX_HZ = [1046.5, 1174.66, 1318.51, 1567.98, 1760, 2093]
+
+// Old telephone bell: two tones that alternate quickly, ringing 2 s, quiet 2 s.
+const RING_LOW_HZ = 440
+const RING_HIGH_HZ = 480
+const RING_TRILL_HZ = 20 // how many times per second the two tones swap
+const RING_ON_S = 2
+const RING_PERIOD_S = 4 // 2 s ring + 2 s pause
+const RING_VOLUME = 0.08
+
+/** A new AudioContext, or null when the browser has no Web Audio. */
+function createContext() {
+  try {
+    const AudioContextClass = window.AudioContext ?? window.webkitAudioContext
+    return AudioContextClass ? new AudioContextClass() : null
+  } catch {
+    return null
+  }
+}
+
+/** Closes a context and ignores any error (it may already be closed). */
+function closeContext(context) {
+  try {
+    context.close().catch(() => {})
+  } catch {
+    // already closed
+  }
+}
+
+/**
+ * Plays a few short bell-like notes, then closes its AudioContext.
+ *
+ * @param {number[]} frequencies Notes in Hz.
+ * @param {number} [spacing=0.16] Seconds between notes.
+ */
+function playNotes(frequencies, spacing = 0.16) {
+  const context = createContext()
+  if (!context) return
+  const start = context.currentTime + 0.02
+
+  frequencies.forEach((frequency, index) => {
+    const time = start + index * spacing
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
+    oscillator.type = 'triangle'
+    oscillator.frequency.setValueAtTime(frequency, time)
+    // Quick attack, soft decay: a plucked "ting".
+    gain.gain.setValueAtTime(0.0001, time)
+    gain.gain.exponentialRampToValueAtTime(0.12, time + 0.01)
+    gain.gain.exponentialRampToValueAtTime(0.0001, time + 0.5)
+    oscillator.connect(gain).connect(context.destination)
+    oscillator.start(time)
+    oscillator.stop(time + 0.55)
+  })
+
+  // Free the audio device when the last note has finished.
+  const totalMs = (frequencies.length * spacing + 0.7) * 1000
+  setTimeout(() => closeContext(context), totalMs)
+}
+
+/** One soft note while winding the music box; `step` 0-4 climbs up the scale. */
+export function playWindTick(step) {
+  playNotes([MUSIC_BOX_HZ[Math.min(step, MUSIC_BOX_HZ.length - 1)]])
+}
+
+/** Short rising arpeggio when the music box is fully wound. */
+export function playMusicBoxArpeggio() {
+  playNotes([...MUSIC_BOX_HZ, MUSIC_BOX_HZ[3], MUSIC_BOX_HZ[5]])
+}
+
+/**
+ * Starts the phone ring and keeps ringing until stop() is called.
+ *
+ * Browsers only allow sound after the visitor has interacted with the page.
+ * Before that, the AudioContext starts "suspended" (silent). The caller can
+ * show a button that calls resume() (a click is an interaction) and listen to
+ * onSuspendedChange to know when to show or hide it.
+ *
+ * @param {(suspended: boolean) => void} [onSuspendedChange]
+ * @returns {{ stop: () => void, resume: () => void, suspended: boolean }}
+ */
+export function startPhoneRing(onSuspendedChange = () => {}) {
+  const context = createContext()
+  if (!context) return { stop() {}, resume() {}, suspended: false }
+
+  // One oscillator whose pitch jumps between 440 and 480 Hz twenty times a
+  // second (a square wave "LFO" pushes the frequency up and down by 20 Hz).
+  const tone = context.createOscillator()
+  tone.type = 'triangle'
+  tone.frequency.value = (RING_LOW_HZ + RING_HIGH_HZ) / 2
+  const trill = context.createOscillator()
+  trill.type = 'square'
+  trill.frequency.value = RING_TRILL_HZ
+  const trillDepth = context.createGain()
+  trillDepth.gain.value = (RING_HIGH_HZ - RING_LOW_HZ) / 2
+  trill.connect(trillDepth).connect(tone.frequency)
+
+  // The ring/pause rhythm is a volume envelope on this gain node.
+  const ring = context.createGain()
+  ring.gain.value = 0
+  tone.connect(ring).connect(context.destination)
+  tone.start()
+  trill.start()
+
+  // Schedule ring cycles a little ahead of time. While the context is
+  // suspended its clock stands still, so no cycles pile up.
+  let nextCycle = context.currentTime + 0.05
+  function scheduleAhead() {
+    while (nextCycle < context.currentTime + RING_PERIOD_S) {
+      const t = Math.max(nextCycle, context.currentTime + 0.02)
+      ring.gain.setValueAtTime(0, t)
+      ring.gain.linearRampToValueAtTime(RING_VOLUME, t + 0.03)
+      ring.gain.setValueAtTime(RING_VOLUME, t + RING_ON_S - 0.05)
+      ring.gain.linearRampToValueAtTime(0, t + RING_ON_S)
+      nextCycle = t + RING_PERIOD_S
+    }
+  }
+  scheduleAhead()
+  const intervalId = setInterval(scheduleAhead, 500)
+
+  const report = () => onSuspendedChange(context.state === 'suspended')
+  context.addEventListener('statechange', report)
+
+  let stopped = false
+  return {
+    suspended: context.state === 'suspended',
+    stop() {
+      if (stopped) return
+      stopped = true
+      clearInterval(intervalId)
+      context.removeEventListener('statechange', report)
+      try {
+        ring.gain.cancelScheduledValues(0)
+        ring.gain.value = 0
+      } catch {
+        // context already closed
+      }
+      closeContext(context)
+    },
+    resume() {
+      if (stopped) return
+      try {
+        context.resume().catch(() => {})
+      } catch {
+        // stays silent
+      }
+    },
+  }
+}

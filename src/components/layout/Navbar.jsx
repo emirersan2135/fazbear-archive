@@ -8,6 +8,7 @@ import { CAMERAS, MAP_LINES, MAP_OFFICE, MAP_ROOMS, getCameraForPath } from '../
 import { useFavorites } from '../../context/FavoritesContext.jsx'
 import { useCameraMap } from '../../context/CameraMapContext.jsx'
 import { useGuard } from '../../context/GuardContext.jsx'
+import { useSound } from '../../context/SoundContext.jsx'
 import { getFirstName } from '../../utils/guardName.js'
 import CameraButton from '../common/CameraButton.jsx'
 import CameraMap from '../common/CameraMap.jsx'
@@ -31,6 +32,35 @@ function MenuIcon({ open }) {
     <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
       {open ? <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" /> : <path strokeLinecap="round" d="M4 7h16M4 12h16M4 17h16" />}
     </svg>
+  )
+}
+
+/** Speaker icon, crossed out when the sound is off. */
+function SpeakerIcon({ on }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path strokeLinejoin="round" d="M4 9h4l5-4v14l-5-4H4z" />
+      {on ? <path strokeLinecap="round" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /> : <path strokeLinecap="round" d="M17 9l5 6M22 9l-5 6" />}
+    </svg>
+  )
+}
+
+/** Site-wide sound on/off (phone ring, music box). Saved in the browser. */
+function SoundButton() {
+  const { soundOn, toggleSound } = useSound()
+  return (
+    <button
+      type="button"
+      onClick={toggleSound}
+      aria-pressed={soundOn}
+      aria-label="Sound on/off"
+      title={soundOn ? 'Sound is on' : 'Sound is off'}
+      className={`inline-flex size-11 items-center justify-center rounded border focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none ${
+        soundOn ? 'border-stage-600 text-monitor hover:bg-stage-800' : 'border-stage-700 text-stone-500 hover:bg-stage-800'
+      }`}
+    >
+      <SpeakerIcon on={soundOn} />
+    </button>
   )
 }
 
@@ -98,8 +128,9 @@ function Navbar() {
           className="flex shrink-0 items-center gap-2 rounded focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none"
         >
           <img src="/favicon.svg" alt="" width="36" height="36" className="size-9" />
-          {/* Text hidden on medium screens only, where the camera row needs the room */}
-          <span className="font-display text-2xl leading-none text-spotlight sm:text-3xl md:hidden lg:inline">
+          {/* Text hidden on the narrowest phones (room for the sound and menu buttons)
+              and on medium screens, where the camera row needs the room */}
+          <span className="hidden font-display text-2xl leading-none text-spotlight min-[400px]:inline sm:text-3xl md:hidden lg:inline">
             Fazbear Archive
           </span>
         </Link>
@@ -125,6 +156,7 @@ function Navbar() {
         <div className="flex items-center gap-2 sm:gap-3">
           <GuardBadge />
           <NightClock />
+          <SoundButton />
 
           {/* Desktop: MAP toggle, like flipping up the monitor */}
           <button

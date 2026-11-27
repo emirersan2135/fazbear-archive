@@ -1,24 +1,11 @@
-// One dark doorway of the office with its animatronic (a bust that fades into
-// the darkness), cobwebs, the door light and the metal shutter.
+// One dark doorway of the office with its animatronic (the API portrait as a
+// bust that fades into the darkness), cobwebs, the door light and the shutter.
+// The animatronic is a glowing button that opens its personnel file; it does
+// not need the light to be on, but a closed door means it is gone.
 import ApiImage from '../common/ApiImage.jsx'
+import Cobweb from './Cobweb.jsx'
 import GlowingEyes from './GlowingEyes.jsx'
-
-/** Cobweb in a corner, drawn with a few SVG lines. */
-function Cobweb({ flip = false }) {
-  return (
-    <svg
-      viewBox="0 0 40 40"
-      aria-hidden="true"
-      className={`pointer-events-none absolute top-0 size-[38%] text-stone-400/40 ${flip ? 'right-0 -scale-x-100' : 'left-0'}`}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="0.8"
-    >
-      <path d="M0 0L40 4M0 0L30 22M0 0L6 40M0 0L20 34" />
-      <path d="M8 1Q7 6 2 8M18 2Q16 12 4 18M28 3Q24 18 5 30" />
-    </svg>
-  )
-}
+import OfficeObject from './OfficeObject.jsx'
 
 /**
  * @param {{
@@ -29,52 +16,61 @@ function Cobweb({ flip = false }) {
  *   lit: boolean,         // the door light is on
  *   closed: boolean,      // the metal door is down
  *   reducedMotion: boolean,
+ *   onOpenFile: () => void,
  * }} props
  */
-function OfficeDoorway({ side, character, eyes, present, lit, closed, reducedMotion }) {
+function OfficeDoorway({ side, character, eyes, present, lit, closed, reducedMotion, onOpenFile }) {
   const position = side === 'left' ? 'left-[2%]' : 'right-[2%]'
 
   return (
     <div
       className={`absolute top-[12%] ${position} h-[68%] w-[15%] overflow-hidden border-[0.5cqw] border-[#2b2420] bg-black shadow-[inset_0_0_30px_rgb(0_0_0)]`}
     >
-      {/* Door light: a warm cone from above */}
+      {/* Door light: a weak, dirty yellow cone from above */}
       <div
         aria-hidden="true"
-        className={`absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgb(255_230_170/0.55),rgb(255_200_120/0.12)_60%,transparent_80%)] transition-opacity duration-200 ${
+        className={`absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgb(240_215_150/0.45),rgb(200_170_100/0.1)_60%,transparent_80%)] transition-opacity duration-200 ${
           lit ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
       {character && (
-        <div
-          className={`absolute top-[18%] left-1/2 w-[92%] -translate-x-1/2 transition-opacity duration-700 ${
-            present ? 'opacity-100' : 'opacity-0'
-          }`}
+        <OfficeObject
+          label={character.displayName}
+          ariaLabel={`${character.displayName} is in the ${side} doorway. Open the personnel file.`}
+          onClick={onOpenFile}
+          box={{ x: 4, y: 18, w: 92 }}
+          glow="spotlight"
+          inactive={!present || closed}
         >
-          {/* The bust fades into darkness at the bottom (CSS mask) */}
-          <div className="relative mask-[linear-gradient(to_bottom,black_55%,transparent_95%)]">
-            <ApiImage
-              path={character.img}
-              alt={present ? `${character.displayName} in the ${side} doorway` : ''}
-              aspect="portrait"
-              fit="cover"
-              imgClassName={`transition-[filter] duration-200 ${lit ? 'brightness-100' : 'brightness-[0.12]'}`}
-            />
-            <GlowingEyes eyes={eyes} visible={present && !lit && !closed} />
-          </div>
-        </div>
+          <span className={`block transition-opacity duration-700 ${present ? 'opacity-100' : 'opacity-0'}`}>
+            {/* The bust fades into darkness at the bottom (CSS mask) */}
+            <span className="relative block mask-[linear-gradient(to_bottom,black_55%,transparent_95%)]">
+              <ApiImage
+                path={character.img}
+                alt=""
+                aspect="portrait"
+                fit="cover"
+                imgClassName={`transition-[filter] duration-200 ${lit ? 'brightness-90' : 'brightness-[0.22]'}`}
+              />
+              <GlowingEyes eyes={eyes} visible={present && !lit && !closed} />
+            </span>
+          </span>
+        </OfficeObject>
       )}
 
-      <Cobweb flip={side === 'right'} />
+      <Cobweb className="top-0 left-0 size-[38%]" flip={side === 'right'} />
 
-      {/* Metal shutter: slides down when the door closes (instant with reduced motion) */}
+      {/* Metal shutter: slides down when the door closes (instant with reduced motion).
+          z-36 keeps it above the animatronic button (z-35). */}
       <div
         aria-hidden="true"
-        className={`absolute inset-0 bg-[repeating-linear-gradient(to_bottom,#5b5e63_0,#8a8e94_0.4cqw,#4a4d52_0.9cqw)] shadow-[inset_0_-1cqw_1.5cqw_rgb(0_0_0/0.6)] ${
+        className={`absolute inset-0 z-36 bg-[repeating-linear-gradient(to_bottom,#3f4144_0,#5d6064_0.4cqw,#35373a_0.9cqw)] shadow-[inset_0_-1cqw_1.5cqw_rgb(0_0_0/0.7)] ${
           reducedMotion ? '' : 'transition-transform duration-500 ease-in'
         } ${closed ? 'translate-y-0' : '-translate-y-full'}`}
       >
+        {/* Rust and dirt on the shutter */}
+        <span className="absolute inset-0 bg-[radial-gradient(ellipse_30%_20%_at_30%_70%,rgb(110_60_20/0.35),transparent),radial-gradient(ellipse_25%_15%_at_70%_30%,rgb(90_50_20/0.3),transparent)]" />
         <span className="absolute inset-x-[10%] bottom-[4%] h-[3%] rounded-sm bg-[#2f3135]" />
       </div>
     </div>
