@@ -21,6 +21,7 @@ import { useDebouncedUrlSearch, useUrlParam } from '../hooks/useUrlState.js'
 import { useLocalPagination } from '../hooks/useLocalPagination.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import PageHeader from '../components/common/PageHeader.jsx'
+import { BUTTON_SPOTLIGHT } from '../components/common/buttonStyles.js'
 import FilterBar from '../components/common/FilterBar.jsx'
 import SearchBar from '../components/common/SearchBar.jsx'
 import SelectFilter from '../components/common/SelectFilter.jsx'
@@ -35,8 +36,6 @@ import CharacterCard from '../components/cards/CharacterCard.jsx'
 
 const PAGE_SIZE = 12
 
-const ACTION_BUTTON_CLASS =
-  'min-h-11 rounded border-2 border-spotlight px-4 font-display text-xl text-spotlight hover:bg-spotlight hover:text-stage-950 focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40'
 
 function CharactersPage() {
   useDocumentTitle('Animatronics')
@@ -105,7 +104,7 @@ function CharactersPage() {
         title="Animatronics"
         description="The 53 most iconic characters of the series, from the original four to Security Breach."
       >
-        <button type="button" onClick={openRandom} disabled={mainCast.length === 0} className={ACTION_BUTTON_CLASS}>
+        <button type="button" onClick={openRandom} disabled={mainCast.length === 0} className={BUTTON_SPOTLIGHT}>
           Random animatronic
         </button>
       </PageHeader>
@@ -155,7 +154,7 @@ function CharactersPage() {
           loadingFallback={<LoadingGrid count={PAGE_SIZE} />}
           emptyFallback={
             <EmptyState title="No signal" message="No animatronic matches these filters.">
-              <button type="button" onClick={clearFilters} className={ACTION_BUTTON_CLASS}>
+              <button type="button" onClick={clearFilters} className={BUTTON_SPOTLIGHT}>
                 Clear filters
               </button>
             </EmptyState>

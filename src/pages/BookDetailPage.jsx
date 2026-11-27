@@ -9,7 +9,12 @@
 // own section so they are part of the archive, not just a footnote to the games.
 import { useParams } from 'react-router-dom'
 import { NotFoundError, getAllBooks, getBook, getBookSummary } from '../services/api.js'
-import { getSeriesBooks, getSeriesNeighbors } from '../utils/bookFilters.js'
+import {
+  buildSeriesPositions,
+  formatSeriesPosition,
+  getSeriesBooks,
+  getSeriesNeighbors,
+} from '../utils/bookFilters.js'
 import { buildBookDossier } from '../utils/bookDossier.js'
 import { getCameraForPath } from '../utils/cameras.js'
 import { formatYear } from '../utils/normalize.js'
@@ -55,7 +60,7 @@ function BookDetailPage() {
 
   const allBooks = allRequest.data ?? []
   const seriesBooks = getSeriesBooks(allBooks, book.series)
-  const position = seriesBooks.findIndex((other) => other.id === book.id) + 1
+  const seriesPositions = buildSeriesPositions(allBooks)
   const { previous, next } = getSeriesNeighbors(allBooks, book)
   const moreFromSeries = seriesBooks.filter((other) => other.id !== book.id)
   const sameYear =
@@ -63,13 +68,8 @@ function BookDetailPage() {
       ? allBooks.filter((other) => other.year === book.year && other.id !== book.id).slice(0, SAME_YEAR_LIMIT)
       : []
 
-  // "Book 2 of 3". If the API number differs from the position (the interactive
-  // novels start at 0), the API number is shown too.
-  let numberLabel = book.number !== null ? `#${book.number}` : 'Unknown'
-  if (position > 0 && seriesBooks.length > 0) {
-    numberLabel = `Book ${position} of ${seriesBooks.length}`
-    if (book.number !== null && book.number !== position) numberLabel += ` (#${book.number})`
-  }
+  // "Book 2 of 3", from the book's position in its series (API numbers can start at 0).
+  const numberLabel = formatSeriesPosition(seriesPositions.get(book.id)) || 'Unknown'
 
   const toNav = (other) => (other ? { to: `/books/${other.id}`, label: other.title } : null)
 
@@ -131,7 +131,7 @@ function BookDetailPage() {
           <SectionHeading title="More from this series" />
           <CardGrid>
             {moreFromSeries.map((other) => (
-              <BookCard key={other.id} book={other} />
+              <BookCard key={other.id} book={other} seriesPosition={seriesPositions.get(other.id)} />
             ))}
           </CardGrid>
         </section>
@@ -142,7 +142,7 @@ function BookDetailPage() {
           <SectionHeading title="Published the same year" />
           <CardGrid>
             {sameYear.map((other) => (
-              <BookCard key={other.id} book={other} />
+              <BookCard key={other.id} book={other} seriesPosition={seriesPositions.get(other.id)} />
             ))}
           </CardGrid>
         </section>

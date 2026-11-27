@@ -124,6 +124,28 @@ export function getSeriesBooks(books, series) {
 }
 
 /**
+ * Each book's place inside its series, counted from 1 ("Book 2 of 3").
+ * The API's own numbers can start at 0 (the interactive novels), so the
+ * position is computed from the order of the series instead.
+ *
+ * @param {object[]} books All books.
+ * @returns {Map<number, { position: number, count: number }>} book id -> place in series
+ */
+export function buildSeriesPositions(books) {
+  const positions = new Map()
+  for (const series of new Set(books.map((book) => book.series))) {
+    const seriesBooks = getSeriesBooks(books, series)
+    seriesBooks.forEach((book, index) => positions.set(book.id, { position: index + 1, count: seriesBooks.length }))
+  }
+  return positions
+}
+
+/** "Book 2 of 3", or "" when the place is unknown. */
+export function formatSeriesPosition(place) {
+  return place ? `Book ${place.position} of ${place.count}` : ''
+}
+
+/**
  * Previous and next book in the same series (wrapping around), for DetailNav.
  * Both null when the series has only this one book.
  *

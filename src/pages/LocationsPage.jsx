@@ -16,6 +16,7 @@ import { useDebouncedUrlSearch, useUrlParam } from '../hooks/useUrlState.js'
 import { useLocalPagination } from '../hooks/useLocalPagination.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import PageHeader from '../components/common/PageHeader.jsx'
+import { BUTTON_SPOTLIGHT } from '../components/common/buttonStyles.js'
 import FilterBar from '../components/common/FilterBar.jsx'
 import SearchBar from '../components/common/SearchBar.jsx'
 import SelectFilter from '../components/common/SelectFilter.jsx'
@@ -36,8 +37,6 @@ const VIEW_OPTIONS = [
   { value: 'grid', label: 'Grid' },
 ]
 
-const ACTION_BUTTON_CLASS =
-  'min-h-11 rounded border-2 border-spotlight px-4 font-display text-xl text-spotlight hover:bg-spotlight hover:text-stage-950 focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40'
 
 function LocationsPage() {
   useDocumentTitle('Locations')
@@ -85,7 +84,7 @@ function LocationsPage() {
         title="Locations"
         description="Every pizzeria, attraction and plex across the series, seen through the security cameras."
       >
-        <button type="button" onClick={openRandom} disabled={locations.length === 0} className={ACTION_BUTTON_CLASS}>
+        <button type="button" onClick={openRandom} disabled={locations.length === 0} className={BUTTON_SPOTLIGHT}>
           Random camera
         </button>
       </PageHeader>
@@ -126,7 +125,7 @@ function LocationsPage() {
           loadingFallback={<LoadingGrid count={PAGE_SIZE} aspect="video" />}
           emptyFallback={
             <EmptyState title="No signal" message="No camera matches these filters.">
-              <button type="button" onClick={clearFilters} className={ACTION_BUTTON_CLASS}>
+              <button type="button" onClick={clearFilters} className={BUTTON_SPOTLIGHT}>
                 Clear filters
               </button>
             </EmptyState>

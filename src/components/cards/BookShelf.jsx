@@ -6,14 +6,17 @@ import BookCard from './BookCard.jsx'
  * Every cell draws its own piece of shelf under the book. The cells have no
  * horizontal gap, so the pieces join into one plank under each row.
  *
- * @param {{ books: object[] }} props
+ * @param {{
+ *   books: object[],
+ *   seriesPositions?: Map<number, { position: number, count: number }>,
+ * }} props
  */
-function BookShelf({ books }) {
+function BookShelf({ books, seriesPositions }) {
   return (
     <ul className="grid grid-cols-2 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
       {books.map((book) => (
         <li key={book.id} className="relative flex px-1.5 pb-4 sm:px-3">
-          <BookCard book={book} />
+          <BookCard book={book} seriesPosition={seriesPositions?.get(book.id)} />
           {/* Shelf plank + its shadow */}
           <span
             aria-hidden="true"

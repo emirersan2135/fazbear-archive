@@ -8,6 +8,10 @@
   /* Fonts: Inter for body text, VT323 for "monitor" style headings */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "VT323", ui-monospace, monospace;
+  /* 8-bit labels, dialog titles and buttons in the narrative UI */
+  --font-pixel: "Press Start 2P", ui-monospace, monospace;
+  /* Handwriting on the night shift contract */
+  --font-hand: "Caveat", "Comic Sans MS", cursive;
 
   /* Night-shift office palette */
   --color-stage-950: #070605;
@@ -33,6 +37,10 @@
   --animate-monitor-up: flicker 0.4s linear 1;
   --animate-sway: sway 1.8s ease-in-out infinite;
   --animate-flash: flash-flicker 0.25s steps(4, end) both;
+  --animate-ring: ring 1.2s ease-in-out infinite;
+  --animate-lamp-flicker: flicker 0.7s linear 1;
+  --animate-signature: signature 1.6s ease-in-out forwards;
+  --animate-pen: pen 1.6s ease-in-out forwards;
 
   /* Mostly steady light with a few short dips, like a failing bulb */
   @keyframes flicker {
@@ -94,6 +102,29 @@
     100% { opacity: 1; }
   }
 
+  /* Ringing phone: a few quick shakes, then a pause */
+  @keyframes ring {
+    0%, 40%, 100% { transform: rotate(0deg); }
+    5%, 15%, 25% { transform: rotate(-14deg); }
+    10%, 20%, 30% { transform: rotate(14deg); }
+  }
+
+  /* Contract signature: the outline is "drawn" (dash offset goes to 0), then filled */
+  @keyframes signature {
+    0% { stroke-dashoffset: var(--signature-length, 1200); fill-opacity: 0; }
+    80% { stroke-dashoffset: 0; fill-opacity: 0; }
+    100% { stroke-dashoffset: 0; fill-opacity: 1; }
+  }
+
+  /* The pen moves along the signature line while the name is drawn */
+  @keyframes pen {
+    0% { left: 2%; transform: translateY(0) rotate(-8deg); }
+    25% { transform: translateY(-6px) rotate(-14deg); }
+    50% { transform: translateY(2px) rotate(-6deg); }
+    75% { transform: translateY(-4px) rotate(-12deg); }
+    100% { left: 88%; transform: translateY(0) rotate(-8deg); opacity: 0.85; }
+  }
+
   /* Opacity only (nothing moves), so it is also used with reduced motion */
   @keyframes fade-only {
     from { opacity: 0; }
@@ -137,6 +168,15 @@
   transition-property: opacity;
   transition-duration: 500ms;
   transition-timing-function: ease-out;
+}
+
+/* Classic 8-bit text box border: a thick white frame with "stepped" pixel corners */
+@utility pixel-frame {
+  border: 4px solid #f5f5f4;
+  box-shadow:
+    0 0 0 4px #070605,
+    0 0 0 8px #f5f5f4;
+  border-radius: 2px;
 }
 
 /* Very faint pizzeria checkerboard floor */

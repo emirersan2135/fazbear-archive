@@ -54,6 +54,10 @@ export const MAP_LINES = [
 // The player's office, marked "YOU" like in the game (bottom center).
 export const MAP_OFFICE = { x: 50, y: 85, label: 'YOU' }
 
+// Sections that have a camera but no button in the navbar (opened from links on
+// other pages). Only used to label them in the camera transition and PageHeader.
+export const EXTRA_CAMERAS = [{ id: '07', path: '/timeline', label: 'Timeline', feedName: 'RECORDS ROOM' }]
+
 // Shown for unknown paths (the 404 page).
 export const SIGNAL_LOST_CAMERA = { id: '??', path: null, label: 'Signal lost', feedName: 'NO SIGNAL' }
 
@@ -67,7 +71,7 @@ export function getCameraForPath(pathname) {
   // Ignore a trailing slash: "/books/" is the same section as "/books".
   const path = String(pathname ?? '/').replace(/(.)\/+$/, '$1') || '/'
 
-  const camera = CAMERAS.find((cam) =>
+  const camera = [...CAMERAS, ...EXTRA_CAMERAS].find((cam) =>
     cam.path === '/' ? path === '/' : path === cam.path || path.startsWith(`${cam.path}/`),
   )
   return camera ?? SIGNAL_LOST_CAMERA

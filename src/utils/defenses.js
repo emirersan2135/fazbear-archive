@@ -13,6 +13,7 @@
 export const DEFENSES = {
   mask: {
     id: 'mask',
+    toolName: 'the mask',
     label: 'Put on the mask',
     ariaLabel: 'Put on the Freddy mask',
     description: 'Most animatronics are fooled by an empty Freddy head.',
@@ -20,6 +21,7 @@ export const DEFENSES = {
   },
   flashlight: {
     id: 'flashlight',
+    toolName: 'the flashlight',
     label: 'Flash the light',
     ariaLabel: 'Flash the flashlight down the hall',
     description: 'Foxy is not fooled by the mask. Keep the light on him.',
@@ -27,6 +29,7 @@ export const DEFENSES = {
   },
   musicBox: {
     id: 'musicBox',
+    toolName: 'the music box',
     label: 'Wind the music box',
     ariaLabel: 'Wind up the music box (press and hold)',
     description: 'Keep the music box wound and the Puppet stays calm.',

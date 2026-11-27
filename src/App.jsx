@@ -11,6 +11,7 @@ import BooksPage from './pages/BooksPage.jsx'
 import BookDetailPage from './pages/BookDetailPage.jsx'
 import MinigamePage from './pages/MinigamePage.jsx'
 import FavoritesPage from './pages/FavoritesPage.jsx'
+import TimelinePage from './pages/TimelinePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
 function App() {
@@ -27,6 +28,7 @@ function App() {
         <Route path="/books/:id" element={<BookDetailPage />} />
         <Route path="/minigame" element={<MinigamePage />} />
         <Route path="/favorites" element={<FavoritesPage />} />
+        <Route path="/timeline" element={<TimelinePage />} />
         {/* Any other URL: 404 page */}
         <Route path="*" element={<NotFoundPage />} />
       </Route>

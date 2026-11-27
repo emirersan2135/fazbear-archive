@@ -7,6 +7,7 @@ import { getAllBooks } from '../services/api.js'
 import {
   BOOK_SORT_OPTIONS,
   buildSeriesOptions,
+  buildSeriesPositions,
   buildYearOptions,
   filterBooks,
   groupBooksBySeries,
@@ -18,6 +19,7 @@ import { useDebouncedUrlSearch, useUrlParam } from '../hooks/useUrlState.js'
 import { useLocalPagination } from '../hooks/useLocalPagination.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import PageHeader from '../components/common/PageHeader.jsx'
+import { BUTTON_SPOTLIGHT } from '../components/common/buttonStyles.js'
 import FilterBar from '../components/common/FilterBar.jsx'
 import SearchBar from '../components/common/SearchBar.jsx'
 import SelectFilter from '../components/common/SelectFilter.jsx'
@@ -40,8 +42,6 @@ const VIEW_OPTIONS = [
   { value: 'grid', label: 'Grid' },
 ]
 
-const ACTION_BUTTON_CLASS =
-  'min-h-11 rounded border-2 border-spotlight px-4 font-display text-xl text-spotlight hover:bg-spotlight hover:text-stage-950 focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40'
 
 function BooksPage() {
   useDocumentTitle('Books')
@@ -75,6 +75,8 @@ function BooksPage() {
   // "Load more" just adds books to the shelves.
   const visibleShelves = useMemo(() => groupBooksBySeries(pagination.visibleItems), [pagination.visibleItems])
   const seriesCounts = useMemo(() => new Map(seriesOptions.map((option) => [option.value, option.count])), [seriesOptions])
+  // From ALL books, so "Book 2 of 3" stays correct while filters are active.
+  const seriesPositions = useMemo(() => buildSeriesPositions(books), [books])
 
   function clearFilters() {
     setSearchInput('')
@@ -93,7 +95,7 @@ function BooksPage() {
         title="Books"
         description="Novels, short-story anthologies, graphic novels and guide books that expand the story beyond the games."
       >
-        <button type="button" onClick={openRandom} disabled={books.length === 0} className={ACTION_BUTTON_CLASS}>
+        <button type="button" onClick={openRandom} disabled={books.length === 0} className={BUTTON_SPOTLIGHT}>
           Random book
         </button>
       </PageHeader>
@@ -133,7 +135,7 @@ function BooksPage() {
           loadingFallback={<LoadingGrid count={PAGE_SIZE} aspect="cover" />}
           emptyFallback={
             <EmptyState title="No signal" message="No book matches these filters.">
-              <button type="button" onClick={clearFilters} className={ACTION_BUTTON_CLASS}>
+              <button type="button" onClick={clearFilters} className={BUTTON_SPOTLIGHT}>
                 Clear filters
               </button>
             </EmptyState>
@@ -148,14 +150,14 @@ function BooksPage() {
                       {seriesCounts.get(shelf.series)} {seriesCounts.get(shelf.series) === 1 ? 'book' : 'books'}
                     </span>
                   </SectionHeading>
-                  <BookShelf books={shelf.books} />
+                  <BookShelf books={shelf.books} seriesPositions={seriesPositions} />
                 </section>
               ))}
             </div>
           ) : (
             <CardGrid>
               {pagination.visibleItems.map((book) => (
-                <BookCard key={book.id} book={book} />
+                <BookCard key={book.id} book={book} seriesPosition={seriesPositions.get(book.id)} />
               ))}
             </CardGrid>
           )}
