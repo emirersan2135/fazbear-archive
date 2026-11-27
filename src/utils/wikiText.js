@@ -56,6 +56,59 @@ export function extractIntroText(html) {
 }
 
 /**
+ * Letters and digits only, "&" read as "and":
+ * "Circus Baby's Entertainment & Rental" -> "circusbabysentertainmentandrental"
+ *
+ * @param {string} text
+ */
+export function compactTitle(text) {
+  return String(text ?? '')
+    .toLowerCase()
+    .replaceAll('&', 'and')
+    .replace(/[^a-z0-9]/g, '')
+}
+
+/**
+ * Picks the wiki article for a book from search results, or null.
+ * Best first: "<Series>: <Title>" (ends with the title), then the exact title,
+ * then "<Title>: An Interactive Novel" (starts with it), then any title that
+ * contains it. Results that don't contain the book title are never used.
+ *
+ * @param {string[]} titles Search result titles.
+ * @param {string} bookTitle
+ */
+export function pickBookArticle(titles, bookTitle) {
+  const wanted = compactTitle(bookTitle)
+  if (!wanted) return null
+  const rank = (title) => {
+    const candidate = compactTitle(title)
+    if (candidate !== wanted && candidate.endsWith(wanted)) return 0
+    if (candidate === wanted) return 1
+    if (candidate.startsWith(wanted)) return 2
+    if (candidate.includes(wanted)) return 3
+    return null // unrelated result
+  }
+  const ranked = titles
+    .map((title) => ({ title, score: rank(title) }))
+    .filter((entry) => entry.score !== null)
+    .sort((a, b) => a.score - b.score) // stable: keeps search order inside a rank
+  return ranked[0]?.title ?? null
+}
+
+/**
+ * Picks the wiki article for a location: the first search result (most
+ * relevant for "<name> <game>") whose title contains the location name.
+ *
+ * @param {string[]} titles
+ * @param {string} name
+ */
+export function pickLocationArticle(titles, name) {
+  const wanted = compactTitle(name)
+  if (!wanted) return null
+  return titles.find((title) => compactTitle(title).includes(wanted)) ?? null
+}
+
+/**
  * Keeps the first 2-4 sentences, at most about `maxChars`, cut at a sentence end.
  * Leading hatnote sentences are skipped.
  *

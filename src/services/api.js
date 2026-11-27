@@ -8,7 +8,12 @@ import {
   normalizeLocation,
   normalizeQuote,
 } from '../utils/normalize.js'
-import { extractIntroText, shortenToSentences } from '../utils/wikiText.js'
+import {
+  extractIntroText,
+  pickBookArticle,
+  pickLocationArticle,
+  shortenToSentences,
+} from '../utils/wikiText.js'
 
 /* ------------------------------------------------------------------ */
 /* Configuration                                                       */
@@ -367,68 +372,140 @@ export async function getArchiveStats({ signal } = {}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Biographies: Five Nights at Freddy's Wiki (Fandom), second source   */
+/* Summaries: Five Nights at Freddy's Wiki (Fandom), second source     */
 /* ------------------------------------------------------------------ */
 
 // Optional second data source. The FNaF API has no descriptions, the wiki does.
-// Tested 27.11.2026: action=parse works and sends "Access-Control-Allow-Origin: *"
-// when called with origin=*, so the browser can call it directly (no proxy).
+// Used for characters, books and locations. Tested 27.11.2026: action=parse and
+// list=search work and send "Access-Control-Allow-Origin: *" when called with
+// origin=*, so the browser can call the wiki directly (no proxy needed).
 // prop=extracts is not installed on this wiki; /api/v1/Articles is blocked (403).
 const FANDOM_WIKI_URL = 'https://fivenightsatfreddys.fandom.com'
 
+/** One call to the wiki's api.php (same timeout as every request; logged in development). */
+async function requestWiki(params, { signal, label }) {
+  const path = `/api.php${buildQuery({ ...params, format: 'json', origin: '*' })}`
+  try {
+    return await fetchFromBase(FANDOM_WIKI_URL, path, signal)
+  } catch (error) {
+    if (import.meta.env.DEV && !signal?.aborted) console.error(`[api] Wiki request failed: ${label}`, error)
+    throw error
+  }
+}
+
+/** Returns the cached value for `key`, or runs `load` and caches its result (null included). */
+async function withCache(key, load) {
+  const cached = readCache(key)
+  if (cached !== undefined) return cached
+  const result = await load()
+  writeCache(key, result) // not reached when load() throws (e.g. timeout): try again next time
+  return result
+}
+
+// A disambiguation page lists several articles instead of describing one.
+function isDisambiguation(categories, introText) {
+  const names = (categories ?? []).map((category) => String(category?.['*'] ?? '').toLowerCase())
+  return names.some((name) => name.includes('disambig')) || /\bmay refer to\b/i.test(introText)
+}
+
 /**
- * Short plain-text biography from the wiki intro, or null when the page does
- * not exist or has no usable text. The caller shows a fallback in that case.
+ * Short plain-text summary of one wiki article (the intro, 2-4 sentences), or
+ * null when the page does not exist, is a disambiguation page or has no usable
+ * text. Follows redirects and reports the final title as `resolvedTitle`.
  *
- * @param {string} title Wiki page title, e.g. "Freddy Fazbear" (see getWikiTitle).
+ * @param {string} title Wiki page title, e.g. "Freddy Fazbear".
  * @returns {Promise<{ text: string, resolvedTitle: string, sourceUrl: string } | null>}
  */
-export async function getCharacterBio(title, { signal } = {}) {
+export async function getWikiSummary(title, { signal } = {}) {
   const pageTitle = String(title ?? '').trim().replace(/\s+/g, '_')
   if (!pageTitle) return null
 
-  // The finished result (not the big HTML) is cached, including "null".
-  // v2: the result now also contains resolvedTitle.
-  const cacheKey = `fandom-bio:v2:${pageTitle}`
-  const cached = readCache(cacheKey)
-  if (cached !== undefined) return cached
+  // The finished result (not the big HTML) is cached. v3: disambiguation check added.
+  return withCache(`wiki-summary:v3:${pageTitle}`, async () => {
+    const data = await requestWiki(
+      {
+        action: 'parse',
+        page: pageTitle,
+        prop: 'text|categories',
+        section: 0, // only the intro
+        redirects: 1, // "Golden Freddy" -> "Fredbear" etc.
+      },
+      { signal, label: pageTitle },
+    )
 
-  const path = `/api.php${buildQuery({
-    action: 'parse',
-    page: pageTitle,
-    prop: 'text',
-    section: 0, // only the intro
-    redirects: 1, // "Golden Freddy" -> "Fredbear" etc.
-    format: 'json',
-    origin: '*', // asks MediaWiki for the CORS header
-  })}`
+    // A missing page is a normal JSON answer with an "error" field.
+    const html = data?.parse?.text?.['*']
+    if (data?.error || !html) return null
 
-  let data
-  try {
-    data = await fetchFromBase(FANDOM_WIKI_URL, path, signal)
-  } catch (error) {
-    if (import.meta.env.DEV && !signal?.aborted) console.error(`[api] Wiki request failed: ${pageTitle}`, error)
-    throw error
-  }
+    const intro = extractIntroText(html)
+    if (isDisambiguation(data.parse.categories, intro)) return null
 
-  // A missing page is a normal JSON answer with an "error" field.
-  const html = data?.parse?.text?.['*']
-  let result = null
-  if (!data?.error && html) {
-    const text = shortenToSentences(extractIntroText(html))
-    if (text.length >= 40) {
-      // Title after redirects, e.g. "Golden Freddy" -> "Fredbear".
-      const resolvedTitle = String(data.parse.title ?? title).trim()
-      result = {
-        text,
-        resolvedTitle,
-        sourceUrl: `${FANDOM_WIKI_URL}/wiki/${encodeURIComponent(resolvedTitle.replace(/\s+/g, '_'))}`,
-      }
+    const text = shortenToSentences(intro)
+    if (text.length < 40) return null
+
+    // Title after redirects, e.g. "Golden Freddy" -> "Fredbear".
+    const resolvedTitle = String(data.parse.title ?? title).trim()
+    return {
+      text,
+      resolvedTitle,
+      sourceUrl: `${FANDOM_WIKI_URL}/wiki/${encodeURIComponent(resolvedTitle.replace(/\s+/g, '_'))}`,
     }
-  }
+  })
+}
 
-  writeCache(cacheKey, result)
-  return result
+/**
+ * Titles of the top 5 wiki search results for a query (cached).
+ *
+ * @param {string} query
+ * @returns {Promise<string[]>}
+ */
+async function searchWikiTitles(query, { signal } = {}) {
+  const q = String(query ?? '').trim()
+  if (!q) return []
+  return withCache(`wiki-search:v1:${q}`, async () => {
+    const data = await requestWiki({ action: 'query', list: 'search', srsearch: q, srlimit: 5 }, { signal, label: q })
+    return (data?.query?.search ?? []).map((result) => String(result.title ?? ''))
+  })
+}
+
+/** Character biography: the wiki article with this title (see getWikiTitle in mainCast.js). */
+export function getCharacterBio(title, options) {
+  return getWikiSummary(title, options)
+}
+
+/**
+ * Book summary. Book articles are usually named "<Series>: <Title>"
+ * ("Fazbear Frights: Fetch"), and the plain title is often another article
+ * (Fetch is also a character). So we search "<title> <series>" and only accept
+ * a result whose title contains the book title (see pickBookArticle).
+ *
+ * @param {{ title: string, series: string }} book
+ */
+export async function getBookSummary(book, { signal } = {}) {
+  const titles = await searchWikiTitles(`${book.title} ${book.series}`, { signal })
+  const article = pickBookArticle(titles, book.title)
+  return article ? getWikiSummary(article, { signal }) : null
+}
+
+/**
+ * Location summary.
+ * 1. Unique name: try the exact name first (null if missing or a disambiguation page).
+ * 2. Otherwise, or when several API locations share the name ("Freddy Fazbear's
+ *    Pizza" exists in FNaF 1, 2 and UCN), search "<name> <game>" and take the
+ *    first result whose title contains the name ("Freddy Fazbear's Pizza (1987)").
+ * 3. Nothing reliable: null (the page shows the fallback, never a guess).
+ *
+ * @param {{ name: string, game: string }} location
+ * @param {{ signal?: AbortSignal, ambiguousName?: boolean }} [options]
+ */
+export async function getLocationSummary(location, { signal, ambiguousName = false } = {}) {
+  if (!ambiguousName) {
+    const exact = await getWikiSummary(location.name, { signal })
+    if (exact) return exact
+  }
+  const titles = await searchWikiTitles(`${location.name} ${location.game}`, { signal })
+  const article = pickLocationArticle(titles, location.name)
+  return article ? getWikiSummary(article, { signal }) : null
 }
 
 /* ------------------------------------------------------------------ */

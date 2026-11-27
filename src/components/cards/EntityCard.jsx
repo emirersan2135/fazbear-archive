@@ -20,7 +20,9 @@ const IMAGE_BOX_CLASSES = {
   // Dark stage with a yellow spotlight from above.
   portrait: 'bg-stage-950 bg-[radial-gradient(ellipse_at_50%_0%,rgb(246_185_59/0.22),transparent_65%)]',
   feed: 'bg-stage-950',
-  cover: 'm-3 mb-0 rounded-r-sm bg-stage-800 shadow-[4px_6px_0_rgb(0_0_0/0.55)]',
+  // A small 3D turn on hover, like pulling a book off the shelf (motion-safe only).
+  cover:
+    'm-3 mb-0 origin-left rounded-r-sm bg-stage-800 shadow-[4px_6px_0_rgb(0_0_0/0.55)] motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:[transform:perspective(700px)_rotateY(-14deg)] motion-safe:group-focus-within:[transform:perspective(700px)_rotateY(-14deg)]',
 }
 
 // Feed images start a bit grey (old camera) and get their colors on hover.

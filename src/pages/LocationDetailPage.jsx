@@ -3,7 +3,9 @@
 // other locations of the game.
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { NotFoundError, getAllCharacters, getAllLocations, getLocation } from '../services/api.js'
+import { NotFoundError, getAllCharacters, getAllLocations, getLocation, getLocationSummary } from '../services/api.js'
+import { buildLocationDossier } from '../utils/locationDossier.js'
+import BiographyPanel from '../components/common/BiographyPanel.jsx'
 import { buildLocationCameraIds, getGameKey, layoutCameraMap } from '../utils/locationCameras.js'
 import { getGameForCharacter, pickMainCast } from '../utils/mainCast.js'
 import { isSameGame } from '../utils/gameNames.js'
@@ -36,6 +38,20 @@ function LocationDetailPage() {
   const location = locationRequest.data
   const allLocations = allRequest.data
   const cameraIds = useMemo(() => buildLocationCameraIds(allLocations ?? []), [allLocations])
+
+  // Wiki description. Whether the name is ambiguous ("Freddy Fazbear's Pizza"
+  // exists in several games) is only known once the full list has loaded, so
+  // we wait for it: an ambiguous name must never get the exact-title article.
+  const ambiguousName = allLocations
+    ? allLocations.filter((other) => location && other.name === location.name).length > 1
+    : null
+  const summaryRequest = useFetch(
+    (signal) =>
+      location && ambiguousName !== null
+        ? getLocationSummary(location, { signal, ambiguousName })
+        : Promise.resolve(null),
+    [location?.id, ambiguousName],
+  )
 
   const notFound = locationRequest.error instanceof NotFoundError
   useDocumentTitle(location?.name ?? (notFound ? 'Signal lost' : 'Location'))
@@ -99,6 +115,15 @@ function LocationDetailPage() {
             <dt className="font-display text-xl leading-6 text-stone-400">Camera</dt>
             <dd className="font-display text-xl leading-6 text-monitor">CAM {cameraId}</dd>
           </dl>
+
+          <BiographyPanel
+            heading="SITE REPORT"
+            fallbackLabel="Camera log"
+            loading={summaryRequest.loading || ambiguousName === null}
+            bio={summaryRequest.error ? null : summaryRequest.data}
+            requestedTitle={location.name}
+            fallbackText={buildLocationDossier(location, cameraId, sameGame.length)}
+          />
         </div>
       </div>
 

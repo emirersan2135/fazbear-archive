@@ -24,6 +24,7 @@ import PageHeader from '../components/common/PageHeader.jsx'
 import FilterBar from '../components/common/FilterBar.jsx'
 import SearchBar from '../components/common/SearchBar.jsx'
 import SelectFilter from '../components/common/SelectFilter.jsx'
+import SortSelect from '../components/common/SortSelect.jsx'
 import ActiveFilters from '../components/common/ActiveFilters.jsx'
 import AsyncContent from '../components/common/AsyncContent.jsx'
 import LoadingGrid from '../components/common/LoadingGrid.jsx'
@@ -123,7 +124,7 @@ function CharactersPage() {
         <SelectFilter label="Game" value={game} onChange={setGame} options={gameOptions} allLabel="All games" />
         <SelectFilter label="Type" value={type} onChange={setType} options={typeOptions} allLabel="All types" />
         <SelectFilter label="Animal" value={animal} onChange={setAnimal} options={animalOptions} allLabel="All animals" />
-        <SortSelect value={sort} onChange={setSort} />
+        <SortSelect value={sort} onChange={setSort} options={SORT_OPTIONS} />
         {speakers !== null && (
           <MessagesToggle pressed={messagesOnly} onChange={(on) => setMessages(on ? '1' : '')} />
         )}
@@ -198,24 +199,6 @@ function MessagesToggle({ pressed, onChange }) {
       <CassetteBadge decorative />
       Has recorded messages
     </button>
-  )
-}
-
-/**
- * Sort dropdown. Reuses SelectFilter, but "Game order" is the default, so the
- * "All" option is replaced by the three sort options.
- */
-function SortSelect({ value, onChange }) {
-  // The "" option of SelectFilter is labeled "Game order"; the "game" value
-  // itself is left out to avoid two identical entries.
-  return (
-    <SelectFilter
-      label="Sort"
-      value={value === 'game' ? '' : value}
-      onChange={(next) => onChange(next || 'game')}
-      options={SORT_OPTIONS.filter((option) => option.value !== 'game')}
-      allLabel="Game order"
-    />
   )
 }
 
