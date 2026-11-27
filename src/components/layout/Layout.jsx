@@ -3,6 +3,7 @@
 // It is the parent "layout route" in App.jsx and stays mounted while the user
 // navigates, so its children (e.g. the night clock) keep their state.
 import { Outlet } from 'react-router-dom'
+import { CameraMapProvider } from '../../context/CameraMapContext.jsx'
 import Navbar from './Navbar.jsx'
 import Footer from './Footer.jsx'
 import ScrollToTop from './ScrollToTop.jsx'
@@ -12,6 +13,8 @@ import BiteOf87EasterEgg from './BiteOf87EasterEgg.jsx'
 
 function Layout() {
   return (
+    // The camera map panel's open state is shared by the navbar and the office's CRT monitor.
+    <CameraMapProvider>
     <div className="checkered-floor flex min-h-screen flex-col">
       {/* Keyboard users can jump past the navbar. Hidden until it gets focus. */}
       <a
@@ -36,6 +39,7 @@ function Layout() {
       <GoldenFreddyEasterEgg />
       <BiteOf87EasterEgg />
     </div>
+    </CameraMapProvider>
   )
 }
 

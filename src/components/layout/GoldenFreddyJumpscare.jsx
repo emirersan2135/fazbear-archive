@@ -41,7 +41,7 @@ function GoldenFreddyJumpscare({ phase, src, reducedMotion }) {
         <>
           {/* Heavy static: two noise layers and a flickering dark veil */}
           <div className="tv-static absolute inset-[-10%] animate-noise" />
-          <div className="tv-static absolute inset-[-10%] animate-noise opacity-80 [animation-direction:reverse] [background-size:5px_7px,9px_5px,100%_100%]" />
+          <div className="tv-static absolute inset-[-10%] animate-noise opacity-80 [animation-direction:reverse] bg-size-[5px_7px,9px_5px,100%_100%]" />
           <div className="absolute inset-0 animate-fast-flicker bg-stage-950/40" />
           <div className="scanlines absolute inset-0" />
         </>

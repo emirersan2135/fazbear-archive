@@ -11,7 +11,11 @@
 // the location detail page (prompt 7) will pass the locations of one game
 // instead. It only needs { id, label, feedName, to, mapPosition } per camera.
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import CameraButton from './CameraButton.jsx'
+
+const OFFICE_BOX_CLASS =
+  'absolute -translate-x-1/2 -translate-y-1/2 border-2 border-stone-100 bg-stage-800 px-1.5 py-0.5 font-display text-lg leading-none text-stone-100'
 
 const SIZE_CLASSES = {
   // Taller box on phones so the buttons have room, wider on bigger screens.
@@ -29,7 +33,7 @@ const byCameraId = (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true
  *   activeId?: string,
  *   rooms?: Array<{ x: number, y: number, w: number, h: number }>,
  *   lines?: Array<{ x1: number, y1: number, x2: number, y2: number }>,
- *   office?: { x: number, y: number, label?: string } | null,
+ *   office?: { x: number, y: number, label?: string, to?: string } | null, // with `to`: a link
  *   title?: string,          // shown when no camera is active or hovered
  *   onNavigate?: () => void, // e.g. close the menu after a click
  *   size?: 'compact' | 'full',
@@ -107,16 +111,23 @@ function CameraMap({
           ))}
         </svg>
 
-        {/* The player's office */}
-        {office && (
-          <div
-            aria-hidden="true"
-            className="absolute -translate-x-1/2 -translate-y-1/2 border-2 border-stone-100 bg-stage-800 px-1.5 py-0.5 font-display text-lg leading-none text-stone-100"
-            style={{ left: `${office.x}%`, top: `${office.y}%` }}
-          >
-            {office.label ?? 'YOU'}
-          </div>
-        )}
+        {/* The player's office. With office.to it is a link (the home page is the office). */}
+        {office &&
+          (office.to ? (
+            <Link
+              to={office.to}
+              onClick={onNavigate}
+              aria-label={`${office.label ?? 'YOU'}: the security office (home page)`}
+              className={`${OFFICE_BOX_CLASS} hover:border-monitor hover:text-monitor focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none`}
+              style={{ left: `${office.x}%`, top: `${office.y}%` }}
+            >
+              {office.label ?? 'YOU'}
+            </Link>
+          ) : (
+            <div aria-hidden="true" className={OFFICE_BOX_CLASS} style={{ left: `${office.x}%`, top: `${office.y}%` }}>
+              {office.label ?? 'YOU'}
+            </div>
+          ))}
 
         {/* Camera buttons, centered on their mapPosition.
             Inline style is used only for these data-driven positions. */}

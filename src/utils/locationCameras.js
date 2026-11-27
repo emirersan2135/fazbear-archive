@@ -187,7 +187,8 @@ export function layoutCameraMap(locations, cameraIds) {
     cameras,
     rooms,
     lines,
-    office: { x: OFFICE.x + OFFICE.w / 2, y: OFFICE.y + OFFICE.h / 2, label: 'YOU' },
+    // "YOU" links to the home page, which is the security office.
+    office: { x: OFFICE.x + OFFICE.w / 2, y: OFFICE.y + OFFICE.h / 2, label: 'YOU', to: '/' },
     rowCount,
   }
 }

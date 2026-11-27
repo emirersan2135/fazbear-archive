@@ -10,13 +10,13 @@
 // mapPosition: where the camera button sits on the floor-plan map, in percent
 // of the map box (x from the left, y from the top). It is the button's center.
 export const CAMERAS = [
-  { id: '01', path: '/', label: 'Home', feedName: 'SHOW STAGE', mapPosition: { x: 50, y: 10 } },
+  // The home page is the security office, so CAM 01 sits right above the "YOU" box.
+  { id: '01', path: '/', label: 'Home', feedName: 'OFFICE', mapPosition: { x: 50, y: 70 } },
   { id: '02', path: '/animatronics', label: 'Animatronics', feedName: 'PARTS & SERVICE', mapPosition: { x: 11, y: 28 } },
-  { id: '03', path: '/locations', label: 'Locations', feedName: 'WEST HALL', mapPosition: { x: 35, y: 70 } },
+  { id: '03', path: '/locations', label: 'Locations', feedName: 'WEST HALL', mapPosition: { x: 33.5, y: 66 } },
   { id: '04', path: '/books', label: 'Books', feedName: 'SUPPLY CLOSET', mapPosition: { x: 11, y: 66 } },
   { id: '05', path: '/minigame', label: 'Minigame', feedName: 'PRIZE CORNER', mapPosition: { x: 89, y: 27 } },
-  // The office itself is "YOU" on the map, so this camera watches the hall next to it.
-  { id: '06', path: '/favorites', label: 'Favorites', feedName: 'EAST HALL', mapPosition: { x: 65, y: 70 } },
+  { id: '06', path: '/favorites', label: 'Favorites', feedName: 'EAST HALL', mapPosition: { x: 66.5, y: 66 } },
 ]
 
 /*
@@ -52,7 +52,8 @@ export const MAP_LINES = [
 ]
 
 // The player's office, marked "YOU" like in the game (bottom center).
-export const MAP_OFFICE = { x: 50, y: 85, label: 'YOU' }
+// It links to "/" because the home page IS the office.
+export const MAP_OFFICE = { x: 50, y: 85, label: 'YOU', to: '/' }
 
 // Sections that have a camera but no button in the navbar (opened from links on
 // other pages). Only used to label them in the camera transition and PageHeader.

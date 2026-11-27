@@ -2,10 +2,13 @@
 // logo, a row of camera buttons (md and up), the night clock, and a MAP panel
 // with the full CameraMap (the "MAP" toggle on desktop, the menu button on phones).
 // All camera data comes from cameras.js.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { CAMERAS, MAP_LINES, MAP_OFFICE, MAP_ROOMS, getCameraForPath } from '../../utils/cameras.js'
 import { useFavorites } from '../../context/FavoritesContext.jsx'
+import { useCameraMap } from '../../context/CameraMapContext.jsx'
+import { useGuard } from '../../context/GuardContext.jsx'
+import { getFirstName } from '../../utils/guardName.js'
 import CameraButton from '../common/CameraButton.jsx'
 import CameraMap from '../common/CameraMap.jsx'
 import NightClock from './NightClock.jsx'
@@ -31,8 +34,20 @@ function MenuIcon({ open }) {
   )
 }
 
+/** "Guard: Mike" once the night shift contract is signed (hidden on very small screens). */
+function GuardBadge() {
+  const { guard } = useGuard()
+  if (!guard) return null
+  return (
+    <span className="hidden max-w-32 truncate font-display text-lg leading-none text-stone-300 min-[420px]:inline">
+      Guard: <span className="text-spotlight">{getFirstName(guard.name)}</span>
+    </span>
+  )
+}
+
 function Navbar() {
-  const [mapOpen, setMapOpen] = useState(false)
+  // Shared with the office's CRT monitor, which opens this same panel.
+  const { open: mapOpen, closeMap, toggleMap } = useCameraMap()
   const { count } = useFavorites()
   const { pathname } = useLocation()
   const headerRef = useRef(null)
@@ -49,19 +64,19 @@ function Navbar() {
 
   // Close the map on navigation (also covers the back button).
   useEffect(() => {
-    setMapOpen(false)
-  }, [pathname])
+    closeMap()
+  }, [pathname, closeMap])
 
   // While open: Escape and clicks outside the header close the map.
   useEffect(() => {
     if (!mapOpen) return undefined
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') setMapOpen(false)
+      if (event.key === 'Escape') closeMap()
     }
     function handlePointerDown(event) {
       // The panel is inside the header, so clicks on the map itself don't count.
-      if (headerRef.current && !headerRef.current.contains(event.target)) setMapOpen(false)
+      if (headerRef.current && !headerRef.current.contains(event.target)) closeMap()
     }
 
     window.addEventListener('keydown', handleKeyDown)
@@ -70,10 +85,7 @@ function Navbar() {
       window.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('pointerdown', handlePointerDown)
     }
-  }, [mapOpen])
-
-  const toggleMap = () => setMapOpen((open) => !open)
-  const closeMap = () => setMapOpen(false)
+  }, [mapOpen, closeMap])
 
   return (
     <header ref={headerRef} className="sticky top-0 z-50 border-b border-stage-700 bg-stage-950/85 backdrop-blur-md">
@@ -111,6 +123,7 @@ function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <GuardBadge />
           <NightClock />
 
           {/* Desktop: MAP toggle, like flipping up the monitor */}

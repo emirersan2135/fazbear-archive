@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { FavoritesProvider } from './context/FavoritesContext.jsx'
+import { GuardProvider } from './context/GuardContext.jsx'
 // Global styles: Tailwind, theme tokens, custom utilities.
 import './index.css'
 
@@ -14,7 +15,10 @@ createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       {/* Favorites are available to every page and component */}
       <FavoritesProvider>
-        <App />
+        {/* The guard who signed the night shift contract (navbar + home page) */}
+        <GuardProvider>
+          <App />
+        </GuardProvider>
       </FavoritesProvider>
     </BrowserRouter>
   </StrictMode>,
