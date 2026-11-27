@@ -31,6 +31,8 @@
   --animate-fade-out: fade-only 0.3s ease-in reverse both;
   --animate-cam-select: cam-select 1.4s steps(1, end) infinite;
   --animate-monitor-up: flicker 0.4s linear 1;
+  --animate-sway: sway 1.8s ease-in-out infinite;
+  --animate-flash: flash-flicker 0.25s steps(4, end) both;
 
   /* Mostly steady light with a few short dips, like a failing bulb */
   @keyframes flicker {
@@ -77,6 +79,21 @@
     50% { opacity: 0.6; }
   }
 
+  /* Gentle side-to-side sway (mask held up, Puppet calming down) */
+  @keyframes sway {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    25% { transform: translateX(-1.5%) rotate(-1deg); }
+    75% { transform: translateX(1.5%) rotate(1deg); }
+  }
+
+  /* Very short flashlight flicker when the light turns on */
+  @keyframes flash-flicker {
+    0% { opacity: 0; }
+    25% { opacity: 1; }
+    50% { opacity: 0.45; }
+    100% { opacity: 1; }
+  }
+
   /* Opacity only (nothing moves), so it is also used with reduced motion */
   @keyframes fade-only {
     from { opacity: 0; }
@@ -112,6 +129,14 @@
     transparent 1px,
     transparent 3px
   );
+}
+
+/* Plain opacity fade. Allowed even with reduced motion (see the media query
+   at the bottom), because nothing moves. */
+@utility motion-fade {
+  transition-property: opacity;
+  transition-duration: 500ms;
+  transition-timing-function: ease-out;
 }
 
 /* Very faint pizzeria checkerboard floor */
@@ -158,5 +183,8 @@
   }
   .animate-fade-out {
     animation-duration: 0.3s !important;
+  }
+  .motion-fade {
+    transition-duration: 500ms !important;
   }
 }

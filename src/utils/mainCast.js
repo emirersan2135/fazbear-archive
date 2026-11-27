@@ -103,9 +103,27 @@ export const MAIN_CAST_GROUPS = [
 // Flat list in display order.
 export const MAIN_CAST_NAMES = MAIN_CAST_GROUPS.flatMap((group) => group.names)
 
+// Game names in release order, e.g. for the "Game" filter.
+export const MAIN_CAST_GAMES = MAIN_CAST_GROUPS.map((group) => group.game)
+
 // "  Toy   FREDDY " -> "toy freddy": ignore case and extra spaces when matching.
 function toMatchKey(name) {
   return String(name ?? '').toLowerCase().replace(/\s+/g, ' ').trim()
+}
+
+// name -> game, built once.
+const GAME_BY_NAME = new Map(
+  MAIN_CAST_GROUPS.flatMap((group) => group.names.map((name) => [toMatchKey(name), group.game])),
+)
+
+/**
+ * The game a Main Cast character belongs to, e.g. "Five Nights at Freddy's 2".
+ * Returns null for characters outside the Main Cast.
+ *
+ * @param {string} name
+ */
+export function getGameForCharacter(name) {
+  return GAME_BY_NAME.get(toMatchKey(name)) ?? null
 }
 
 // Returns the API characters that are in the Main Cast, in MAIN_CAST_NAMES order.
