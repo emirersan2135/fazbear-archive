@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/fnaf-api/:path*", "destination": "https://fnaf-api.gsarvente.workers.dev/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
 }
