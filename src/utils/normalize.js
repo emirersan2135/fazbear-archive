@@ -35,10 +35,23 @@ function toNumberOrNull(value) {
   return typeof num === 'number' && Number.isFinite(num) ? num : null
 }
 
-// Years stay numbers so they can be sorted. Anything else, like the API's
-// "Unconfirmed" or "1980s", becomes "Unknown".
+// "1993" -> 1993, " 2015 " -> 2015, "1980s" -> null, "" -> null.
+// Only strings that are a whole number (nothing else) count as numbers.
+function parseYearNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null
+  if (typeof value === 'string' && /^-?\d+$/.test(value.trim())) return Number(value.trim())
+  return null
+}
+
+// Year rule:
+//   - a number (or a clean numeric string) stays a number, so it can be sorted
+//   - any other non-empty text ("Unconfirmed", "1980s") is kept exactly as the API sends it
+//   - empty, null or undefined becomes "Unknown"
 function toYear(value) {
-  return toNumberOrNull(value) ?? UNKNOWN
+  const number = parseYearNumber(value)
+  if (number !== null) return number
+  if (typeof value === 'string' && value.trim() !== '') return value.trim()
+  return UNKNOWN
 }
 
 // Image paths are kept as strings. An empty string tells the image component
@@ -47,9 +60,17 @@ function toImagePath(value) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
-// Display helper: 1993 -> "1993", "Unknown" -> "Unknown".
+// Display helper: 1993 -> "1993", "Unconfirmed" -> "Unconfirmed", null -> "Unknown".
 export function formatYear(year) {
-  return typeof year === 'number' ? String(year) : UNKNOWN
+  if (typeof year === 'number' && Number.isFinite(year)) return String(year)
+  if (typeof year === 'string' && year.trim() !== '') return year.trim()
+  return UNKNOWN
+}
+
+// For sorting and grouping (e.g. the Timeline page): the year as a number,
+// or null when there is no exact year ("Unconfirmed", "1980s", "Unknown").
+export function getYearNumber(year) {
+  return parseYearNumber(year)
 }
 
 // Security-camera style label used across the UI: 7 -> "CAM 07".
