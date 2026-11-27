@@ -1,0 +1,104 @@
+/* Global stylesheet. Tailwind v4 is configured CSS-first: theme tokens,
+   keyframes and custom utilities all live here (no tailwind.config.js). */
+@import "tailwindcss";
+
+/* Design tokens. Each variable becomes Tailwind utilities automatically,
+   e.g. --color-stage-950 -> bg-stage-950, --font-display -> font-display. */
+@theme {
+  /* Fonts: Inter for body text, VT323 for "monitor" style headings */
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "VT323", ui-monospace, monospace;
+
+  /* Night-shift office palette */
+  --color-stage-950: #070605;
+  --color-stage-900: #0f0d0b;
+  --color-stage-800: #1a1613;
+  --color-stage-700: #28221d;
+  --color-stage-600: #3a3029;
+  --color-monitor: #5bf08a; /* green CCTV text */
+  --color-alarm: #ff3b3b; /* red REC dot / errors */
+  --color-spotlight: #f6b93b; /* yellow stage light accent */
+
+  /* Animations -> animate-flicker, animate-blink, animate-noise, animate-fade-in */
+  --animate-flicker: flicker 5s linear infinite;
+  --animate-blink: blink 1s steps(1, end) infinite;
+  --animate-noise: noise 0.4s steps(2, end) infinite;
+  --animate-fade-in: fade-in 0.35s ease-out both;
+
+  /* Mostly steady light with a few short dips, like a failing bulb */
+  @keyframes flicker {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; }
+    20%, 24% { opacity: 0.4; }
+    55% { opacity: 0.7; }
+  }
+
+  /* Hard on/off (no fade) thanks to steps() in the animation value */
+  @keyframes blink {
+    0% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Small jumps used for a static/noise overlay */
+  @keyframes noise {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(-1%, 1%); }
+    50% { transform: translate(1%, -1%); }
+    75% { transform: translate(-1%, -1%); }
+    100% { transform: translate(1%, 1%); }
+  }
+
+  /* Appear while sliding up a little */
+  @keyframes fade-in {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* CRT scanlines: thin dark horizontal stripes every 3px */
+@utility scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0.25) 0px,
+    rgb(0 0 0 / 0.25) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Very faint pizzeria checkerboard floor */
+@utility checkered-floor {
+  background-image: conic-gradient(
+    rgb(255 255 255 / 0.025) 25%,
+    transparent 0 50%,
+    rgb(255 255 255 / 0.025) 0 75%,
+    transparent 0
+  );
+  background-size: 48px 48px;
+}
+
+/* Base element styles */
+@layer base {
+  html {
+    color-scheme: dark; /* dark native scrollbars and form controls */
+  }
+
+  body {
+    @apply min-h-screen bg-stage-950 font-sans text-stone-200 antialiased;
+  }
+
+  ::selection {
+    @apply bg-spotlight text-stage-950;
+  }
+}
+
+/* Accessibility: turn off animations and transitions for users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
