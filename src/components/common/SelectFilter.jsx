@@ -18,7 +18,8 @@ function SelectFilter({ label, value, onChange, options, allLabel = 'All' }) {
   const allOptions = [{ value: '', label: allLabel }, ...options]
 
   return (
-    <div className="flex w-full flex-col gap-1 sm:w-auto sm:min-w-44">
+    // min-w-0: inside the FilterBar grid a long value truncates instead of widening the page.
+    <div className="flex w-full min-w-0 flex-col gap-1">
       <span id={labelId} className="font-display text-base leading-none text-stone-400">
         {label}
       </span>

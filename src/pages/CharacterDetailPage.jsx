@@ -138,6 +138,7 @@ function CharacterDetailPage() {
           <BiographyPanel
             loading={bioRequest.loading}
             bio={bioRequest.error ? null : bioRequest.data}
+            requestedTitle={getWikiTitle(character)}
             fallbackText={buildDossier(character, game)}
           />
         </div>

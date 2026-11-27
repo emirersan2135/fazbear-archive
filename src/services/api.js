@@ -381,14 +381,15 @@ const FANDOM_WIKI_URL = 'https://fivenightsatfreddys.fandom.com'
  * not exist or has no usable text. The caller shows a fallback in that case.
  *
  * @param {string} title Wiki page title, e.g. "Freddy Fazbear" (see getWikiTitle).
- * @returns {Promise<{ text: string, sourceUrl: string } | null>}
+ * @returns {Promise<{ text: string, resolvedTitle: string, sourceUrl: string } | null>}
  */
 export async function getCharacterBio(title, { signal } = {}) {
   const pageTitle = String(title ?? '').trim().replace(/\s+/g, '_')
   if (!pageTitle) return null
 
   // The finished result (not the big HTML) is cached, including "null".
-  const cacheKey = `fandom-bio:${pageTitle}`
+  // v2: the result now also contains resolvedTitle.
+  const cacheKey = `fandom-bio:v2:${pageTitle}`
   const cached = readCache(cacheKey)
   if (cached !== undefined) return cached
 
@@ -416,8 +417,13 @@ export async function getCharacterBio(title, { signal } = {}) {
   if (!data?.error && html) {
     const text = shortenToSentences(extractIntroText(html))
     if (text.length >= 40) {
-      const finalTitle = String(data.parse.title ?? pageTitle).replace(/\s+/g, '_')
-      result = { text, sourceUrl: `${FANDOM_WIKI_URL}/wiki/${encodeURIComponent(finalTitle)}` }
+      // Title after redirects, e.g. "Golden Freddy" -> "Fredbear".
+      const resolvedTitle = String(data.parse.title ?? title).trim()
+      result = {
+        text,
+        resolvedTitle,
+        sourceUrl: `${FANDOM_WIKI_URL}/wiki/${encodeURIComponent(resolvedTitle.replace(/\s+/g, '_'))}`,
+      }
     }
   }
 

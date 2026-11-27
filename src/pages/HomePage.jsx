@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import { getAllBooks, getAllCharacters, getAllLocations } from '../services/api.js'
 import { pickMainCast } from '../utils/mainCast.js'
+import { buildLocationCameraIds } from '../utils/locationCameras.js'
 import { useFetch } from '../hooks/useFetch.js'
 import { useLocalPagination } from '../hooks/useLocalPagination.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
@@ -35,6 +36,7 @@ function HomePage() {
   const mainCast = useFetch((signal) => getAllCharacters({ signal }).then(pickMainCast), [])
   const locations = useFetch((signal) => getAllLocations({ signal }), [])
   const books = useFetch((signal) => getAllBooks({ signal }), [])
+  const cameraIds = useMemo(() => buildLocationCameraIds(locations.data ?? []), [locations.data])
 
   // Type options with counts, derived from the Main Cast itself.
   const typeOptions = useMemo(() => {
@@ -69,8 +71,10 @@ function HomePage() {
 
       <section>
         <SectionHeading title="Main Cast" />
-        <FilterBar summary={mainCast.data ? `Showing ${pagination.shownCount} of ${filtered.length}` : null}>
-          <SearchBar value={search} onChange={setSearch} label="Search the Main Cast" placeholder="Search by name…" />
+        <FilterBar
+          summary={mainCast.data ? `Showing ${pagination.shownCount} of ${filtered.length}` : null}
+          search={<SearchBar value={search} onChange={setSearch} label="Search the Main Cast" placeholder="Search by name…" />}
+        >
           <SelectFilter label="Type" value={type} onChange={setType} options={typeOptions} allLabel="All types" />
         </FilterBar>
         <ActiveFilters
@@ -116,7 +120,7 @@ function HomePage() {
         >
           <CardGrid columns="feed">
             {(locations.data ?? []).slice(0, 3).map((location) => (
-              <LocationCard key={location.id} location={location} />
+              <LocationCard key={location.id} location={location} cameraId={cameraIds.get(location.id)} />
             ))}
           </CardGrid>
         </AsyncContent>

@@ -109,15 +109,17 @@ function CharactersPage() {
         </button>
       </PageHeader>
 
-      <FilterBar summary={data ? `Showing ${pagination.shownCount} of ${results.length} animatronics` : null}>
-        <div className="sm:flex-1">
+      <FilterBar
+        summary={data ? `Showing ${pagination.shownCount} of ${results.length} animatronics` : null}
+        search={
           <SearchBar
             value={searchInput}
             onChange={setSearchInput}
             label="Search animatronics"
             placeholder="Search by name, type or animal…"
           />
-        </div>
+        }
+      >
         <SelectFilter label="Game" value={game} onChange={setGame} options={gameOptions} allLabel="All games" />
         <SelectFilter label="Type" value={type} onChange={setType} options={typeOptions} allLabel="All types" />
         <SelectFilter label="Animal" value={animal} onChange={setAnimal} options={animalOptions} allLabel="All animals" />
@@ -188,7 +190,8 @@ function MessagesToggle({ pressed, onChange }) {
       type="button"
       aria-pressed={pressed}
       onClick={() => onChange(!pressed)}
-      className={`inline-flex h-11 shrink-0 items-center gap-2 rounded border-2 px-3 font-display text-lg leading-none focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none ${
+      // Full grid row on phones (the text is long), one cell from lg up.
+      className={`col-span-2 inline-flex h-11 items-center justify-center gap-2 rounded border-2 px-3 font-display text-lg leading-none focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none lg:col-span-1 ${
         pressed ? 'border-spotlight bg-spotlight/15 text-spotlight' : 'border-stone-500 text-stone-300 hover:border-stone-300'
       }`}
     >

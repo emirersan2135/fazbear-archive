@@ -2,14 +2,22 @@
 // with its CC BY-SA attribution, or the archive dossier built from API fields.
 // Used on the animatronic detail page. Props only; the page does the fetching.
 
+// "Golden_Freddy" and "golden freddy" count as the same title.
+const titleKey = (title) => String(title ?? '').replaceAll('_', ' ').trim().toLowerCase()
+const sameTitle = (a, b) => titleKey(a) === titleKey(b)
+
 /**
  * @param {{
  *   loading: boolean,
- *   bio: { text: string, sourceUrl: string } | null,  // wiki result (null = none)
- *   fallbackText: string,                              // dossier from characterDossier.js
+ *   bio: { text: string, resolvedTitle: string, sourceUrl: string } | null,  // wiki result (null = none)
+ *   requestedTitle: string,  // the wiki title we asked for (to detect redirects)
+ *   fallbackText: string,    // dossier from characterDossier.js
  * }} props
  */
-function BiographyPanel({ loading, bio, fallbackText }) {
+function BiographyPanel({ loading, bio, requestedTitle, fallbackText }) {
+  // The wiki merged this character into another article (e.g. Golden Freddy -> Fredbear).
+  const redirected = bio?.resolvedTitle && !sameTitle(bio.resolvedTitle, requestedTitle)
+
   return (
     <section aria-labelledby="bio-heading" className="relative mt-6 border border-stage-600 bg-stage-900 p-4">
       <div className="mb-3 flex items-center justify-between gap-3 border-b border-dashed border-stage-600 pb-2">
@@ -27,6 +35,10 @@ function BiographyPanel({ loading, bio, fallbackText }) {
           <div className="h-4 w-full rounded bg-stage-700 motion-safe:animate-pulse" />
           <div className="h-4 w-4/5 rounded bg-stage-700 motion-safe:animate-pulse" />
         </div>
+      )}
+
+      {!loading && redirected && (
+        <p className="mb-2 text-sm text-stone-400">From the wiki article “{bio.resolvedTitle}”</p>
       )}
 
       {/* Plain text only: React escapes it, no HTML from the wiki is ever inserted. */}

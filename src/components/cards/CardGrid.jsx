@@ -7,6 +7,8 @@ const COLUMN_CLASSES = {
   default: 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
   // Camera feeds (locations) are wide, so fewer columns: 1 / 2 / 3.
   feed: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
+  // "Monitor wall": many small feeds side by side, like a wall of screens.
+  wall: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
 }
 
 /**
