@@ -1,4 +1,4 @@
-// A note from me (Emir):
+// A note from me:
 // Five Nights at Freddy's (2014, Scott Cawthon) is a survival horror game where
 // you are a night guard at Freddy Fazbear's Pizza, trying to survive until 6 AM
 // while the animatronics move around. The API knows 377 characters, but many of

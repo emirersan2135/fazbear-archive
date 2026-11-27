@@ -2,7 +2,7 @@
 // The Navbar (camera row + map), Footer and the camera-switch transition all read
 // from this file, so a section's number, label, path and map position are defined once.
 //
-// A note from me (Emir): in FNaF you spend almost the whole night looking at
+// A note from me: in FNaF you spend almost the whole night looking at
 // the security cameras of the pizzeria. I gave every section of the site its
 // own camera number, so moving around the site feels like flipping through
 // that monitor. The feed names are rooms of a pizzeria.
