@@ -1,6 +1,7 @@
 // Pure helpers that turn raw API objects into predictable shapes.
 // The API is a hobby project, so any field could be missing or have an
 // unexpected type. Components only ever see normalized data and never crash.
+import { getDisplayName } from './mainCast.js'
 
 export const UNKNOWN = 'Unknown'
 
@@ -80,9 +81,11 @@ export function formatCamLabel(id) {
 
 export function normalizeCharacter(raw = {}) {
   const data = raw ?? {}
+  const name = toText(data.name)
   return {
     id: toId(data.id),
-    name: toText(data.name),
+    name, // the real API name (used for matching)
+    displayName: getDisplayName(name), // what we show (see DISPLAY_NAMES in mainCast.js)
     animal: toText(data.animal),
     type: toText(data.type),
     color: toArray(data.color),

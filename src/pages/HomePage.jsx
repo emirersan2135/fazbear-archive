@@ -48,7 +48,7 @@ function HomePage() {
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase()
     return (mainCast.data ?? []).filter(
-      (character) => (!type || character.type === type) && (!query || character.name.toLowerCase().includes(query)),
+      (character) => (!type || character.type === type) && (!query || character.displayName.toLowerCase().includes(query)),
     )
   }, [mainCast.data, search, type])
 

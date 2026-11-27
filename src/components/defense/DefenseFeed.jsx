@@ -152,7 +152,7 @@ function DefenseFeed({ character, camLabel }) {
       {/* Camera feed frame */}
       <div className="relative aspect-square overflow-hidden border-2 border-stage-600 bg-stage-950 bg-[radial-gradient(ellipse_at_50%_0%,rgb(246_185_59/0.25),transparent_70%)] sm:aspect-[4/3]">
         <div className={`absolute inset-0 p-4 ${image.className}`} style={image.style}>
-          <ApiImage path={character.img} alt={character.name} aspect="none" className="size-full" priority />
+          <ApiImage path={character.img} alt={character.displayName ?? character.name} aspect="none" className="size-full" priority />
         </div>
 
         {defense.id === 'mask' && <MaskOverlay phase={step?.name ?? null} reducedMotion={reducedMotion} />}

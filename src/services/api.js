@@ -8,6 +8,7 @@ import {
   normalizeLocation,
   normalizeQuote,
 } from '../utils/normalize.js'
+import { extractIntroText, shortenToSentences } from '../utils/wikiText.js'
 
 /* ------------------------------------------------------------------ */
 /* Configuration                                                       */
@@ -334,12 +335,15 @@ export async function getRandomQuote({ signal } = {}) {
 }
 
 // Quotes said by one character (e.g. on a character detail page).
+// `names` can be one name or several (API name + display name), any case.
 // Uses the cached full list instead of an extra API call per character.
-export async function getQuotesBy(name, { signal } = {}) {
-  const key = String(name ?? '').trim().toLowerCase()
-  if (!key) return []
+export async function getQuotesBy(names, { signal } = {}) {
+  const keys = new Set(
+    [names].flat().map((name) => String(name ?? '').trim().toLowerCase()).filter(Boolean),
+  )
+  if (keys.size === 0) return []
   const quotes = await getAllQuotes({ signal })
-  return quotes.filter((quote) => quote.said.toLowerCase() === key)
+  return quotes.filter((quote) => keys.has(quote.said.toLowerCase()))
 }
 
 /* ------------------------------------------------------------------ */
@@ -360,6 +364,65 @@ export async function getArchiveStats({ signal } = {}) {
     readTotal('/quotes'),
   ])
   return { characters, locations, books, quotes }
+}
+
+/* ------------------------------------------------------------------ */
+/* Biographies: Five Nights at Freddy's Wiki (Fandom), second source   */
+/* ------------------------------------------------------------------ */
+
+// Optional second data source. The FNaF API has no descriptions, the wiki does.
+// Tested 27.11.2026: action=parse works and sends "Access-Control-Allow-Origin: *"
+// when called with origin=*, so the browser can call it directly (no proxy).
+// prop=extracts is not installed on this wiki; /api/v1/Articles is blocked (403).
+const FANDOM_WIKI_URL = 'https://fivenightsatfreddys.fandom.com'
+
+/**
+ * Short plain-text biography from the wiki intro, or null when the page does
+ * not exist or has no usable text. The caller shows a fallback in that case.
+ *
+ * @param {string} title Wiki page title, e.g. "Freddy Fazbear" (see getWikiTitle).
+ * @returns {Promise<{ text: string, sourceUrl: string } | null>}
+ */
+export async function getCharacterBio(title, { signal } = {}) {
+  const pageTitle = String(title ?? '').trim().replace(/\s+/g, '_')
+  if (!pageTitle) return null
+
+  // The finished result (not the big HTML) is cached, including "null".
+  const cacheKey = `fandom-bio:${pageTitle}`
+  const cached = readCache(cacheKey)
+  if (cached !== undefined) return cached
+
+  const path = `/api.php${buildQuery({
+    action: 'parse',
+    page: pageTitle,
+    prop: 'text',
+    section: 0, // only the intro
+    redirects: 1, // "Golden Freddy" -> "Fredbear" etc.
+    format: 'json',
+    origin: '*', // asks MediaWiki for the CORS header
+  })}`
+
+  let data
+  try {
+    data = await fetchFromBase(FANDOM_WIKI_URL, path, signal)
+  } catch (error) {
+    if (import.meta.env.DEV && !signal?.aborted) console.error(`[api] Wiki request failed: ${pageTitle}`, error)
+    throw error
+  }
+
+  // A missing page is a normal JSON answer with an "error" field.
+  const html = data?.parse?.text?.['*']
+  let result = null
+  if (!data?.error && html) {
+    const text = shortenToSentences(extractIntroText(html))
+    if (text.length >= 40) {
+      const finalTitle = String(data.parse.title ?? pageTitle).replace(/\s+/g, '_')
+      result = { text, sourceUrl: `${FANDOM_WIKI_URL}/wiki/${encodeURIComponent(finalTitle)}` }
+    }
+  }
+
+  writeCache(cacheKey, result)
+  return result
 }
 
 /* ------------------------------------------------------------------ */

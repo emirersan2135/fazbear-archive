@@ -1,8 +1,12 @@
 // /animatronics/:id: one animatronic with its camera feed + defense detail,
 // facts, recorded messages (quotes) and related Main Cast characters.
 import { useParams } from 'react-router-dom'
-import { NotFoundError, getAllCharacters, getCharacter, getQuotesBy } from '../services/api.js'
-import { getGameForCharacter, pickMainCast } from '../utils/mainCast.js'
+import { NotFoundError, getAllCharacters, getCharacter, getCharacterBio, getQuotesBy } from '../services/api.js'
+import { getGameForCharacter, getWikiTitle, pickMainCast } from '../utils/mainCast.js'
+import { hasRecordedMessages } from '../utils/characterFilters.js'
+import { buildDossier } from '../utils/characterDossier.js'
+import { useQuoteSpeakers } from '../hooks/useQuoteSpeakers.js'
+import BiographyPanel from '../components/common/BiographyPanel.jsx'
 import { formatCamLabel, formatYear, UNKNOWN } from '../utils/normalize.js'
 import { getCameraForPath } from '../utils/cameras.js'
 import { useFetch } from '../hooks/useFetch.js'
@@ -34,8 +38,16 @@ function CharacterDetailPage() {
   const castRequest = useFetch((signal) => getAllCharacters({ signal }).then(pickMainCast), [])
 
   const character = characterRequest.data
+  // Biography from the Fandom wiki. Runs on its own: the page never waits for it,
+  // and if it fails the dossier is shown instead (bioRequest.error is ignored).
+  const bioRequest = useFetch(
+    (signal) => (character ? getCharacterBio(getWikiTitle(character), { signal }) : Promise.resolve(null)),
+    [character?.name],
+  )
+  const speakers = useQuoteSpeakers() // cassette badges on related cards
+
   const notFound = characterRequest.error instanceof NotFoundError
-  useDocumentTitle(character?.name ?? (notFound ? 'Signal lost' : 'Animatronic'))
+  useDocumentTitle(character?.displayName ?? (notFound ? 'Signal lost' : 'Animatronic'))
 
   // Three different states: loading, "does not exist", and "could not load".
   if (characterRequest.loading) return <DetailSkeleton />
@@ -51,7 +63,7 @@ function CharacterDetailPage() {
   // Previous/next walk through the Main Cast order and wrap around at the ends.
   const neighbour = (offset) => {
     const other = mainCast[(index + offset + mainCast.length) % mainCast.length]
-    return { to: `/animatronics/${other.id}`, label: other.name }
+    return { to: `/animatronics/${other.id}`, label: other.displayName }
   }
   const camLabel = inMainCast ? `CAM ${String(index + 1).padStart(2, '0')}` : formatCamLabel(character.id)
 
@@ -65,7 +77,7 @@ function CharacterDetailPage() {
       <DetailNav
         sectionLabel={`CAM ${SECTION_CAMERA.id} · ${SECTION_CAMERA.label}`}
         sectionTo={SECTION_CAMERA.path}
-        currentLabel={character.name}
+        currentLabel={character.displayName}
         previous={inMainCast ? neighbour(-1) : null}
         next={inMainCast ? neighbour(1) : null}
       />
@@ -77,13 +89,19 @@ function CharacterDetailPage() {
 
         <div>
           <div className="flex items-start justify-between gap-3">
-            <h1 className="font-display text-5xl leading-none text-spotlight sm:text-6xl">{character.name}</h1>
+            <div className="min-w-0">
+              <h1 className="font-display text-5xl leading-none text-spotlight sm:text-6xl">{character.displayName}</h1>
+              {/* The real API name, only when it differs (e.g. "a.k.a. RWQFSFASXC") */}
+              {character.displayName !== character.name && (
+                <p className="mt-1 font-display text-xl leading-none text-stone-400">a.k.a. {character.name}</p>
+              )}
+            </div>
             <FavoriteButton
               size="md"
               item={{
                 kind: 'animatronic',
                 id: character.id,
-                name: character.name,
+                name: character.displayName,
                 subtitle: character.type,
                 img: character.img,
               }}
@@ -116,13 +134,24 @@ function CharacterDetailPage() {
               <ColorSwatches colors={character.eyeColor} />
             </Fact>
           </dl>
+
+          <BiographyPanel
+            loading={bioRequest.loading}
+            bio={bioRequest.error ? null : bioRequest.data}
+            fallbackText={buildDossier(character, game)}
+          />
         </div>
       </div>
 
-      <RecordedMessages name={character.name} />
+      {/* Quotes can be stored under the API name or the display name */}
+      <RecordedMessages names={[character.name, character.displayName]} />
 
-      <RelatedCharacters title="From the same game" characters={sameGame.slice(0, RELATED_LIMIT)} />
-      <RelatedCharacters title="Same type" characters={sameType.slice(0, RELATED_LIMIT)} />
+      <RelatedCharacters
+        title="From the same game"
+        characters={sameGame.slice(0, RELATED_LIMIT)}
+        speakers={speakers}
+      />
+      <RelatedCharacters title="Same type" characters={sameType.slice(0, RELATED_LIMIT)} speakers={speakers} />
     </article>
   )
 }
@@ -141,8 +170,10 @@ function Fact({ label, children }) {
  * Quotes said by this character. Loading and errors stay inside this section,
  * so a failing quotes request never breaks the rest of the page.
  */
-function RecordedMessages({ name }) {
-  const { data, loading, error, retry } = useFetch((signal) => getQuotesBy(name, { signal }), [name])
+function RecordedMessages({ names }) {
+  // A string as dependency: a new array on every render would refetch forever.
+  const namesKey = names.join('|')
+  const { data, loading, error, retry } = useFetch((signal) => getQuotesBy(names, { signal }), [namesKey])
 
   let content
   if (loading) {
@@ -183,14 +214,18 @@ function RecordedMessages({ name }) {
 }
 
 /** A related-characters section. Hidden when there is nobody to show. */
-function RelatedCharacters({ title, characters }) {
+function RelatedCharacters({ title, characters, speakers }) {
   if (characters.length === 0) return null
   return (
     <section className="mt-12">
       <SectionHeading title={title} />
       <CardGrid>
         {characters.map((member) => (
-          <CharacterCard key={member.id} character={member} />
+          <CharacterCard
+            key={member.id}
+            character={member}
+            hasMessages={hasRecordedMessages(member, speakers)}
+          />
         ))}
       </CardGrid>
     </section>

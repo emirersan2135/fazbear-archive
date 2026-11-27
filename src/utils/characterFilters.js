@@ -7,7 +7,8 @@ import { getYearNumber } from './normalize.js'
 const lower = (value) => String(value ?? '').trim().toLowerCase()
 
 /**
- * Case-insensitive search on name, type and animal.
+ * Case-insensitive search on the display name, the API name, type and animal
+ * ("shadow bonnie" and "rwq" both find RWQFSFASXC).
  *
  * @param {object} character Normalized character.
  * @param {string} query
@@ -15,23 +16,51 @@ const lower = (value) => String(value ?? '').trim().toLowerCase()
 export function matchesSearch(character, query) {
   const q = lower(query)
   if (!q) return true
-  return [character.name, character.type, character.animal].some((field) => lower(field).includes(q))
+  return [character.displayName, character.name, character.type, character.animal].some((field) =>
+    lower(field).includes(q),
+  )
+}
+
+/**
+ * Set of everyone who "said" a quote, lowercased, for fast lookups.
+ *
+ * @param {Array<{ said: string }>} quotes
+ */
+export function buildSpeakerSet(quotes) {
+  return new Set((quotes ?? []).map((quote) => lower(quote.said)))
+}
+
+/**
+ * True when the character has at least one quote (API name or display name).
+ *
+ * @param {object} character
+ * @param {Set<string> | null} speakers From buildSpeakerSet; null = quotes unavailable.
+ */
+export function hasRecordedMessages(character, speakers) {
+  if (!speakers) return false
+  return speakers.has(lower(character.name)) || speakers.has(lower(character.displayName))
 }
 
 /**
  * Keeps the characters that match every active filter. Empty values are ignored.
  * Comparisons ignore case, so links like ?type=toy work too.
+ * messagesOnly needs `speakers`; without it (quotes failed) the filter is ignored.
  *
  * @param {object[]} characters
- * @param {{ query?: string, type?: string, animal?: string, game?: string }} filters
+ * @param {{ query?: string, type?: string, animal?: string, game?: string,
+ *           messagesOnly?: boolean, speakers?: Set<string> | null }} filters
  */
-export function filterCharacters(characters, { query = '', type = '', animal = '', game = '' } = {}) {
+export function filterCharacters(
+  characters,
+  { query = '', type = '', animal = '', game = '', messagesOnly = false, speakers = null } = {},
+) {
   return characters.filter(
     (character) =>
       matchesSearch(character, query) &&
       (!type || lower(character.type) === lower(type)) &&
       (!animal || lower(character.animal) === lower(animal)) &&
-      (!game || lower(getGameForCharacter(character.name)) === lower(game)),
+      (!game || lower(getGameForCharacter(character.name)) === lower(game)) &&
+      (!messagesOnly || !speakers || hasRecordedMessages(character, speakers)),
   )
 }
 
@@ -53,7 +82,7 @@ export const SORT_OPTIONS = [
  */
 export function sortCharacters(characters, sort = 'game') {
   const list = [...characters]
-  if (sort === 'name') return list.sort((a, b) => a.name.localeCompare(b.name))
+  if (sort === 'name') return list.sort((a, b) => a.displayName.localeCompare(b.displayName))
   if (sort === 'year') {
     return list.sort((a, b) => {
       const yearA = getYearNumber(a.year) ?? Infinity

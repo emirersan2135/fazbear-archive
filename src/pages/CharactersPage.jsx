@@ -11,8 +11,11 @@ import {
   buildGameOptions,
   filterCharacters,
   findOptionValue,
+  hasRecordedMessages,
   sortCharacters,
 } from '../utils/characterFilters.js'
+import { useQuoteSpeakers } from '../hooks/useQuoteSpeakers.js'
+import CassetteBadge from '../components/common/CassetteBadge.jsx'
 import { useFetch } from '../hooks/useFetch.js'
 import { useDebouncedUrlSearch, useUrlParam } from '../hooks/useUrlState.js'
 import { useLocalPagination } from '../hooks/useLocalPagination.js'
@@ -42,12 +45,19 @@ function CharactersPage() {
   const { data, loading, error, retry } = useFetch((signal) => getAllCharacters({ signal }), [])
   const mainCast = useMemo(() => pickMainCast(data ?? []), [data])
 
-  // 2) URL state: ?q=&game=&type=&animal=&sort=
+  // Who has quotes (cassette badge + filter). null = loading or failed:
+  // then there are no badges and the toggle is hidden. Never an error here.
+  const speakers = useQuoteSpeakers()
+
+  // 2) URL state: ?q=&game=&type=&animal=&sort=&messages=1
   const [searchInput, setSearchInput, query] = useDebouncedUrlSearch('q')
   const [gameParam, setGame] = useUrlParam('game')
   const [typeParam, setType] = useUrlParam('type')
   const [animalParam, setAnimal] = useUrlParam('animal')
   const [sortParam, setSort] = useUrlParam('sort', 'game')
+  const [messagesParam, setMessages] = useUrlParam('messages')
+  // Only active when the quotes are available.
+  const messagesOnly = messagesParam === '1' && speakers !== null
 
   // 3) Filter options, built from the whole Main Cast (never from the filtered
   //    list), so every option on its own always has results.
@@ -64,17 +74,22 @@ function CharactersPage() {
 
   // 4) Filter first, then sort the (smaller) result, then paginate it.
   const results = useMemo(
-    () => sortCharacters(filterCharacters(mainCast, { query, type, animal, game }), sort),
-    [mainCast, query, type, animal, game, sort],
+    () => sortCharacters(filterCharacters(mainCast, { query, type, animal, game, messagesOnly, speakers }), sort),
+    [mainCast, query, type, animal, game, messagesOnly, speakers, sort],
   )
   // Any change of a filter or the sort starts again at the first page.
-  const pagination = useLocalPagination(results, PAGE_SIZE, [query, game, type, animal, sort].join('|'))
+  const pagination = useLocalPagination(
+    results,
+    PAGE_SIZE,
+    [query, game, type, animal, messagesOnly, sort].join('|'),
+  )
 
   function clearFilters() {
     setSearchInput('')
     setGame('')
     setType('')
     setAnimal('')
+    setMessages('')
   }
 
   function openRandom() {
@@ -107,6 +122,9 @@ function CharactersPage() {
         <SelectFilter label="Type" value={type} onChange={setType} options={typeOptions} allLabel="All types" />
         <SelectFilter label="Animal" value={animal} onChange={setAnimal} options={animalOptions} allLabel="All animals" />
         <SortSelect value={sort} onChange={setSort} />
+        {speakers !== null && (
+          <MessagesToggle pressed={messagesOnly} onChange={(on) => setMessages(on ? '1' : '')} />
+        )}
       </FilterBar>
 
       <ActiveFilters
@@ -115,6 +133,12 @@ function CharactersPage() {
           { key: 'game', label: 'Game', value: game, onRemove: () => setGame('') },
           { key: 'type', label: 'Type', value: type, onRemove: () => setType('') },
           { key: 'animal', label: 'Animal', value: animal, onRemove: () => setAnimal('') },
+          {
+            key: 'messages',
+            label: 'Messages',
+            value: messagesOnly ? 'Has recorded messages' : '',
+            onRemove: () => setMessages(''),
+          },
         ]}
         onClearAll={clearFilters}
       />
@@ -136,7 +160,11 @@ function CharactersPage() {
         >
           <CardGrid>
             {pagination.visibleItems.map((character) => (
-              <CharacterCard key={character.id} character={character} />
+              <CharacterCard
+                key={character.id}
+                character={character}
+                hasMessages={hasRecordedMessages(character, speakers)}
+              />
             ))}
           </CardGrid>
           <LoadMoreButton
@@ -148,6 +176,25 @@ function CharactersPage() {
         </AsyncContent>
       </div>
     </>
+  )
+}
+
+/**
+ * On/off filter button "Has recorded messages" (aria-pressed toggle).
+ */
+function MessagesToggle({ pressed, onChange }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={() => onChange(!pressed)}
+      className={`inline-flex h-11 shrink-0 items-center gap-2 rounded border-2 px-3 font-display text-lg leading-none focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none ${
+        pressed ? 'border-spotlight bg-spotlight/15 text-spotlight' : 'border-stone-500 text-stone-300 hover:border-stone-300'
+      }`}
+    >
+      <CassetteBadge decorative />
+      Has recorded messages
+    </button>
   )
 }
 

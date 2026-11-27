@@ -48,6 +48,8 @@ const FAVORITE_POSITION = {
  *   favoriteItem?: { kind: string, id: number, name: string, subtitle?: string, img?: string },
  *   variant?: 'portrait' | 'feed' | 'cover',
  *   camLabel?: string,   // feed variant: "CAM 07"
+ *   aka?: string,        // other name, shown small under the title ("a.k.a. RWQFSFASXC")
+ *   badge?: import('react').ReactNode, // small icon in the image's top-left corner
  * }} props
  */
 function EntityCard({
@@ -60,6 +62,8 @@ function EntityCard({
   favoriteItem,
   variant = 'portrait',
   camLabel,
+  aka,
+  badge,
 }) {
   return (
     // The favorite button is a SIBLING of the link (not inside it), so there is
@@ -79,6 +83,8 @@ function EntityCard({
             }`}
           />
 
+          {badge && <div className="absolute top-2 left-2">{badge}</div>}
+
           {variant === 'feed' && (
             <>
               {camLabel && (
@@ -96,6 +102,7 @@ function EntityCard({
 
         <div className="flex flex-1 flex-col gap-1 p-3">
           <h3 className="line-clamp-2 font-semibold text-stone-100 group-hover:text-monitor">{title}</h3>
+          {aka && <p className="truncate font-display text-base leading-none text-stone-500">a.k.a. {aka}</p>}
           {subtitle && <p className="line-clamp-2 text-sm text-stone-400">{subtitle}</p>}
           {tags.length > 0 && (
             // Plain labels here: the whole card is already a link, and a link

@@ -103,6 +103,48 @@ export const MAIN_CAST_GROUPS = [
 // Flat list in display order.
 export const MAIN_CAST_NAMES = MAIN_CAST_GROUPS.flatMap((group) => group.names)
 
+// Display aliases: API name -> the name visitors know. This only changes the
+// title we SHOW; matching (pickMainCast) and all data still use the API.
+// The API name stays visible as a small "a.k.a." line.
+//
+// A note from me: "RWQFSFASXC" is Shadow Bonnie's name in the game files, a
+// random-looking string that fans love as a piece of lore. That's why I keep
+// it visible as "a.k.a." instead of hiding it.
+export const DISPLAY_NAMES = {
+  RWQFSFASXC: 'Shadow Bonnie',
+  'Phantom BB': 'Phantom Balloon Boy',
+  'Montegomery Gator': 'Montgomery Gator', // typo in the API
+}
+
+/**
+ * The name to show for a character (or a plain name string).
+ * "RWQFSFASXC" -> "Shadow Bonnie", "Foxy" -> "Foxy".
+ *
+ * @param {{ name: string } | string} characterOrName
+ */
+export function getDisplayName(characterOrName) {
+  const name = typeof characterOrName === 'string' ? characterOrName : characterOrName?.name
+  return DISPLAY_NAMES[name] ?? name ?? ''
+}
+
+// Wiki page titles that differ from the display name (Fandom wiki, biography).
+// Everyone else uses the display name; redirects on the wiki handle the rest.
+const WIKI_TITLES = {
+  Puppet: 'Marionette',
+  'Phantom Puppet': 'Phantom Marionette',
+  Springbonnie: 'Spring Bonnie',
+}
+
+/**
+ * Title of the character's page on the FNaF Fandom wiki.
+ *
+ * @param {{ name: string } | string} characterOrName
+ */
+export function getWikiTitle(characterOrName) {
+  const name = typeof characterOrName === 'string' ? characterOrName : characterOrName?.name
+  return WIKI_TITLES[name] ?? getDisplayName(name)
+}
+
 // Game names in release order, e.g. for the "Game" filter.
 export const MAIN_CAST_GAMES = MAIN_CAST_GROUPS.map((group) => group.game)
 
