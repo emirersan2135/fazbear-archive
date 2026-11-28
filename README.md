@@ -2,7 +2,7 @@
 
 An interactive Five Nights at Freddy's fan wiki, built with React and styled like the security office of the games.
 
-**Live demo:** Live link: will be added after deployment
+**Live demo:** [https://fazbear-archive.vercel.app](https://fazbear-archive.vercel.app)
 
 ## About
 
@@ -45,7 +45,7 @@ It was made as the midterm project for **SE 3355 Web Programming** at **Yaşar U
 - **[FNaF API](https://fnaf-api.pages.dev/)** ([source on GitHub](https://github.com/emilia-gomes2008/fnaf-api)): an unofficial public API with characters (type, animal, colors, year, image), locations, books and quotes. No API key. This is the main data source of the site.
 - **[Five Nights at Freddy's Wiki](https://fivenightsatfreddys.fandom.com/) (Fandom, MediaWiki parse API):** used for the short biographies and summaries on the detail pages. The text is licensed under **CC BY-SA** and is attributed with a link on every page where it appears. If the wiki has no article or does not answer, the site shows a short "dossier" built from the API fields instead.
 
-**Main Cast curation.** The API has almost 380 characters (377 when checked), including many skins, prototypes and minor characters. The site shows a curated list of **53 well-known characters** from FNaF 1 to Security Breach. The list (`src/utils/mainCast.js`) only contains names: the characters are picked by name from the live API response, and all their data and images still come from the API.
+**Main Cast curation.** The API has 377 characters, including many skins, prototypes and minor characters. The site shows a curated list of **53 well-known characters** from FNaF 1 to Security Breach. The list (`src/utils/mainCast.js`) only contains names: the characters are picked by name from the live API response, and all their data and images still come from the API.
 
 The only static texts are the home page intro and lore clippings (`src/content/`), the camera names, and the jukebox and timeline captions.
 
