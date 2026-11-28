@@ -1,6 +1,6 @@
 // All sound on the site, made with the browser's Web Audio API (no audio files,
-// no libraries): the music box notes on the Puppet's page and the ringing desk
-// phone on the home page. Whether sound plays at all is the global setting in
+// no libraries): the music box notes on the Puppet's page, the ringing desk
+// phone on the home page and the 8-bit sound effects of the arcade games. Whether sound plays at all is the global setting in
 // SoundContext. Nothing here ever throws: without Web Audio the site stays silent.
 
 // C major pentatonic, high octave: sounds like a small music box.
@@ -63,6 +63,50 @@ function playNotes(frequencies, spacing = 0.16) {
   // Free the audio device when the last note has finished.
   const totalMs = (frequencies.length * spacing + 0.7) * 1000
   setTimeout(() => closeContext(context), totalMs)
+}
+
+// 8-bit sound effects: [frequency in Hz (0 = short rest), seconds] steps.
+const EFFECTS = {
+  coin: { wave: 'square', steps: [[988, 0.07], [1319, 0.22]] },
+  start: { wave: 'square', steps: [[523, 0.08], [659, 0.08], [784, 0.08], [1047, 0.18]] },
+  correct: { wave: 'square', steps: [[784, 0.07], [1047, 0.14]] },
+  wrong: { wave: 'square', steps: [[220, 0.14], [165, 0.24]] },
+  chime: { wave: 'triangle', steps: [[1047, 0.25], [1319, 0.25], [1568, 0.5]] },
+  gameOver: { wave: 'square', steps: [[392, 0.18], [330, 0.18], [262, 0.18], [196, 0.4]] },
+  footsteps: { wave: 'triangle', steps: [[90, 0.06], [0, 0.22], [80, 0.06], [0, 0.22], [90, 0.06]], volume: 0.12 },
+}
+
+/**
+ * Plays one short 8-bit sound effect (coin, start, correct, wrong, chime,
+ * gameOver, footsteps). The caller checks the global sound setting
+ * (useSoundEffects does that).
+ *
+ * @param {keyof typeof EFFECTS} name
+ */
+export function playEffect(name) {
+  const effect = EFFECTS[name]
+  const context = effect ? createContext() : null
+  if (!context) return
+  const volume = effect.volume ?? 0.05
+  let time = context.currentTime + 0.02
+
+  for (const [frequency, seconds] of effect.steps) {
+    if (frequency > 0) {
+      const oscillator = context.createOscillator()
+      const gain = context.createGain()
+      oscillator.type = effect.wave
+      oscillator.frequency.setValueAtTime(frequency, time)
+      // Hard on, quick release at the end: the "chiptune" sound.
+      gain.gain.setValueAtTime(volume, time)
+      gain.gain.setValueAtTime(volume, time + seconds * 0.8)
+      gain.gain.linearRampToValueAtTime(0, time + seconds)
+      oscillator.connect(gain).connect(context.destination)
+      oscillator.start(time)
+      oscillator.stop(time + seconds)
+    }
+    time += seconds
+  }
+  setTimeout(() => closeContext(context), (time - context.currentTime + 0.3) * 1000)
 }
 
 /** One soft note while winding the music box; `step` 0-4 climbs up the scale. */

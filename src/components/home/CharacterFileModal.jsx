@@ -12,7 +12,7 @@ import { formatYear, UNKNOWN } from '../../utils/normalize.js'
 import ApiImage from '../common/ApiImage.jsx'
 import BiographyPanel from '../common/BiographyPanel.jsx'
 import Tag from '../common/Tag.jsx'
-import { BUTTON_PIXEL } from '../common/buttonStyles.js'
+import { BUTTON_PIXEL_GOLD } from '../common/buttonStyles.js'
 
 /** One "label: value" row of the file. */
 function FileRow({ label, children }) {
@@ -87,7 +87,7 @@ function CharacterFileModal({ character, onNavigate }) {
       />
 
       <div className="mt-5 flex justify-end">
-        <Link to={`/animatronics/${character.id}`} onClick={onNavigate} className={`${BUTTON_PIXEL} border-spotlight text-spotlight`}>
+        <Link to={`/animatronics/${character.id}`} onClick={onNavigate} className={BUTTON_PIXEL_GOLD}>
           Open full file
         </Link>
       </div>

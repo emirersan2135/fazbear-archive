@@ -8,13 +8,11 @@
 // - focus returns to the element that opened it
 // - the page behind it cannot scroll while it is open
 // - it zooms up from the clicked object (motion-safe), otherwise a simple fade
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { prefersReducedMotion } from '../../utils/motion.js'
 import { BUTTON_PIXEL } from './buttonStyles.js'
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+import { useDialogBehavior } from '../../hooks/useDialogBehavior.js'
 
 const SIZE_CLASSES = { md: 'max-w-2xl', lg: 'max-w-4xl' }
 
@@ -25,8 +23,8 @@ const SIZE_CLASSES = { md: 'max-w-2xl', lg: 'max-w-4xl' }
 function ModalPanel({ title, onClose, children, contentKey, size }) {
   const titleId = useId()
   const panelRef = useRef(null)
-  // The element that had focus when the dialog opened (usually the clicked object).
-  const [opener] = useState(() => document.activeElement)
+  // Focus in/out, focus trap, Escape and scroll lock (shared with GameScreen).
+  const { opener, handleKeyDown } = useDialogBehavior(panelRef, { onClose, focusKey: contentKey })
   const [entered, setEntered] = useState(false)
   const reducedMotion = prefersReducedMotion()
 
@@ -43,58 +41,6 @@ function ModalPanel({ title, onClose, children, contentKey, size }) {
     const frame = requestAnimationFrame(() => setEntered(true))
     return () => cancelAnimationFrame(frame)
   }, [opener])
-
-  // Lock page scrolling; pad the body so the page doesn't jump when the scrollbar disappears.
-  useEffect(() => {
-    const { overflow, paddingRight } = document.body.style
-    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth
-    document.body.style.overflow = 'hidden'
-    if (scrollbarWidth > 0) document.body.style.paddingRight = `${scrollbarWidth}px`
-    return () => {
-      document.body.style.overflow = overflow
-      document.body.style.paddingRight = paddingRight
-    }
-  }, [])
-
-  // Give focus back to the opener when the dialog closes.
-  useEffect(() => {
-    return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
-    }
-  }, [opener])
-
-  // Move focus into the dialog: on open, and again when its content changes
-  // (e.g. the help-wanted ad turns into the contract).
-  useEffect(() => {
-    const panel = panelRef.current
-    const first = panel.querySelector(FOCUSABLE)
-    ;(first ?? panel).focus({ preventScroll: true })
-  }, [contentKey])
-
-  function handleKeyDown(event) {
-    if (event.key === 'Escape') {
-      event.stopPropagation()
-      onClose()
-      return
-    }
-    if (event.key !== 'Tab') return
-
-    // Focus trap: from the last element go to the first, and the other way round.
-    const nodes = [...panelRef.current.querySelectorAll(FOCUSABLE)]
-    if (nodes.length === 0) {
-      event.preventDefault()
-      return
-    }
-    const first = nodes[0]
-    const last = nodes[nodes.length - 1]
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault()
-      last.focus()
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault()
-      first.focus()
-    }
-  }
 
   let motionClasses
   if (reducedMotion) motionClasses = `motion-fade ${entered ? 'opacity-100' : 'opacity-0'}`

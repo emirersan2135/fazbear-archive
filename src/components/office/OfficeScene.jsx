@@ -18,7 +18,7 @@
 // light, vignette, power dips, film grain (25-30) -> everything clickable
 // (35, with a thin outline) -> power indicator (40).
 import { useEffect, useReducer, useRef } from 'react'
-import { BUTTON_PIXEL_SECONDARY } from '../common/buttonStyles.js'
+import WideScene from '../common/WideScene.jsx'
 import { prefersReducedMotion } from '../../utils/motion.js'
 import OfficeDoorway from './OfficeDoorway.jsx'
 import DoorPanel from './DoorPanel.jsx'
@@ -62,7 +62,6 @@ function OfficeScene({
 }) {
   const [state, dispatch] = useReducer(officeReducer, initialOfficeState)
   const reducedMotion = prefersReducedMotion()
-  const scrollRef = useRef(null)
   const leftDoorRef = useRef(null)
 
   // Every timer of the scene, so all of them can be cleared on unmount.
@@ -83,12 +82,6 @@ function OfficeScene({
   useEffect(() => {
     const intervalId = setInterval(() => dispatch({ type: 'drain' }), DRAIN_EVERY_MS)
     return () => clearInterval(intervalId)
-  }, [])
-
-  // On narrow screens the scene scrolls inside its box: start looking at the middle.
-  useEffect(() => {
-    const box = scrollRef.current
-    if (box) box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2
   }, [])
 
   // The "Use the doors and lights" hint chip moves keyboard focus to the left DOOR button.
@@ -116,136 +109,120 @@ function OfficeScene({
     later(() => onOpenCharacter(name), FILE_DELAY_MS)
   }
 
-  function look(direction) {
-    const box = scrollRef.current
-    box?.scrollBy({ left: direction * box.clientWidth * 0.45, behavior: reducedMotion ? 'auto' : 'smooth' })
-  }
-
   const usage = getUsage(state)
 
   return (
-    <div>
-      {/* The scene scrolls inside this box on narrow screens; the page itself never does. */}
-      <div ref={scrollRef} className="overflow-x-auto overscroll-x-contain rounded border-2 border-stage-700">
-        <div className="@container relative mx-auto aspect-video w-full min-w-240 overflow-hidden bg-[linear-gradient(180deg,#0a0908,#16130f_45%,#100d0b)] lg:min-w-0">
-          {/* Red/black checkered strip on the lower wall */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-[64%] h-[7%] bg-[conic-gradient(#5a1212_25%,#0b0b0b_0_50%,#5a1212_0_75%,#0b0b0b_0)] bg-size-[2.4cqw_2.4cqw]"
-          />
-          {/* Checkered floor */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-x-0 top-[71%] bottom-0 bg-[conic-gradient(#26221e_25%,#121010_0_50%,#26221e_0_75%,#121010_0)] bg-size-[5cqw_5cqw]"
-          />
+    // The scene scrolls inside its own box on narrow screens (WideScene); the page itself never does.
+    <WideScene
+      sceneClassName="bg-[linear-gradient(180deg,#0a0908,#16130f_45%,#100d0b)]"
+      below={
+        // Captions (doors, lights, characters), announced politely
+        <p aria-live="polite" className="mt-2 min-h-6 font-pixel text-[10px] leading-relaxed text-monitor sm:text-xs">
+          {state.caption}
+        </p>
+      }
+    >
+      {/* Red/black checkered strip on the lower wall */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-[64%] h-[7%] bg-[conic-gradient(#5a1212_25%,#0b0b0b_0_50%,#5a1212_0_75%,#0b0b0b_0)] bg-size-[2.4cqw_2.4cqw]"
+      />
+      {/* Checkered floor */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-[71%] bottom-0 bg-[conic-gradient(#26221e_25%,#121010_0_50%,#26221e_0_75%,#121010_0)] bg-size-[5cqw_5cqw]"
+      />
 
-          <OfficeGrime />
-          <OfficeWall band={cast} onOpenClipping={onOpenClipping} onOpenHelpWanted={onOpenHelpWanted} />
+      <OfficeGrime />
+      <OfficeWall band={cast} onOpenClipping={onOpenClipping} onOpenHelpWanted={onOpenHelpWanted} />
 
-          {/* Two animatronics wait at each door (see DOORWAYS in officeState.js) */}
-          {['left', 'right'].map((side) => (
-            <OfficeDoorway
-              key={side}
-              side={side}
-              occupants={DOORWAYS[side].map(({ name, slot }) => ({
-                name,
-                slot,
-                character: cast[name],
-                eyes: EYES[name],
-                present: !state.away[name],
-              }))}
-              lit={state.lights[side]}
-              closed={state.doors[side]}
-              reducedMotion={reducedMotion}
-              onOpenFile={openCharacter}
+      {/* Two animatronics wait at each door (see DOORWAYS in officeState.js) */}
+      {['left', 'right'].map((side) => (
+        <OfficeDoorway
+          key={side}
+          side={side}
+          occupants={DOORWAYS[side].map(({ name, slot }) => ({
+            name,
+            slot,
+            character: cast[name],
+            eyes: EYES[name],
+            present: !state.away[name],
+          }))}
+          lit={state.lights[side]}
+          closed={state.doors[side]}
+          reducedMotion={reducedMotion}
+          onOpenFile={openCharacter}
+        />
+      ))}
+      {['left', 'right'].map((side) => (
+        <DoorPanel
+          key={side}
+          side={side}
+          doorClosed={state.doors[side]}
+          lightOn={state.lights[side]}
+          onToggleDoor={() => toggleDoor(side)}
+          onToggleLight={() => dispatch({ type: 'toggleLight', side })}
+          doorButtonRef={side === 'left' ? leftDoorRef : undefined}
+          hintKey={doorsHintKey}
+        />
+      ))}
+
+      <OfficeDesk
+        onOpenContract={onOpenContract}
+        onOpenPhone={onOpenPhone}
+        onOpenMonitor={onOpenMonitor}
+        onOpenHandbook={onOpenHandbook}
+      />
+
+      {/* Hanging lamp, high up so the whole "CELEBRATE!" stays readable */}
+      <div aria-hidden="true" className="absolute top-0 left-1/2 z-20 h-[2.5%] w-[0.2%] -translate-x-1/2 bg-stone-800" />
+      <div
+        aria-hidden="true"
+        className="absolute top-[2%] left-1/2 z-20 h-[4.5%] w-[6%] -translate-x-1/2 bg-[linear-gradient(180deg,#7c2d12,#c2410c)] [clip-path:polygon(25%_0,75%_0,100%_100%,0_100%)]"
+      />
+
+      {/* Darkness. 1) Dull, greenish-sepia tint: lower saturation and brightness of everything below. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-25 bg-[rgb(36_42_20/0.22)] backdrop-brightness-75 backdrop-saturate-50 backdrop-sepia-30"
+      />
+      {/* 2) The only warm light: the cone under the lamp. Subtle flicker all the time,
+             a stronger one when an animatronic is clicked. */}
+      <div
+        key={state.flicker}
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(ellipse_32%_75%_at_50%_6%,rgb(255_170_80/0.24),rgb(255_150_60/0.06)_55%,transparent_75%)] ${
+          state.flicker > 0 ? 'motion-safe:animate-lamp-flicker' : 'motion-safe:animate-flicker'
+        }`}
+      />
+      {/* 3) Heavy vignette: the corners fall off into darkness */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(ellipse_68%_72%_at_50%_42%,transparent_30%,rgb(0_0_0/0.55)_70%,rgb(0_0_0/0.92)_100%)]"
+      />
+      {/* 4) Now and then the power dips for a moment (motion-safe only) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 bg-black opacity-0 motion-safe:animate-light-dip" />
+      {/* 5) Faint film grain over the whole scene */}
+      <div aria-hidden="true" className="tv-static pointer-events-none absolute inset-[-10%] z-30 opacity-40 motion-safe:animate-noise" />
+
+      {/* Power indicator (visual only) */}
+      <div className="absolute bottom-[2.5%] left-[1.5%] z-40 font-pixel text-[0.9cqw] leading-relaxed text-stone-100 [text-shadow:0_0.15cqw_0_#000]">
+        <p>
+          Power left: <span className="text-monitor">{Math.round(state.power)}%</span>
+        </p>
+        <p className="flex items-center gap-[0.4cqw]">
+          Usage:
+          {[1, 2, 3, 4, 5].map((bar) => (
+            <span
+              key={bar}
+              aria-hidden="true"
+              className={`inline-block h-[1.2cqw] w-[0.7cqw] ${bar <= usage ? USAGE_COLORS[bar - 1] : 'bg-stage-700'}`}
             />
           ))}
-          {['left', 'right'].map((side) => (
-            <DoorPanel
-              key={side}
-              side={side}
-              doorClosed={state.doors[side]}
-              lightOn={state.lights[side]}
-              onToggleDoor={() => toggleDoor(side)}
-              onToggleLight={() => dispatch({ type: 'toggleLight', side })}
-              doorButtonRef={side === 'left' ? leftDoorRef : undefined}
-              hintKey={doorsHintKey}
-            />
-          ))}
-
-          <OfficeDesk
-            onOpenContract={onOpenContract}
-            onOpenPhone={onOpenPhone}
-            onOpenMonitor={onOpenMonitor}
-            onOpenHandbook={onOpenHandbook}
-          />
-
-          {/* Hanging lamp, high up so the whole "CELEBRATE!" stays readable */}
-          <div aria-hidden="true" className="absolute top-0 left-1/2 z-20 h-[2.5%] w-[0.2%] -translate-x-1/2 bg-stone-800" />
-          <div
-            aria-hidden="true"
-            className="absolute top-[2%] left-1/2 z-20 h-[4.5%] w-[6%] -translate-x-1/2 bg-[linear-gradient(180deg,#7c2d12,#c2410c)] [clip-path:polygon(25%_0,75%_0,100%_100%,0_100%)]"
-          />
-
-          {/* Darkness. 1) Dull, greenish-sepia tint: lower saturation and brightness of everything below. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-25 bg-[rgb(36_42_20/0.22)] backdrop-brightness-75 backdrop-saturate-50 backdrop-sepia-30"
-          />
-          {/* 2) The only warm light: the cone under the lamp. Subtle flicker all the time,
-                 a stronger one when an animatronic is clicked. */}
-          <div
-            key={state.flicker}
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(ellipse_32%_75%_at_50%_6%,rgb(255_170_80/0.24),rgb(255_150_60/0.06)_55%,transparent_75%)] ${
-              state.flicker > 0 ? 'motion-safe:animate-lamp-flicker' : 'motion-safe:animate-flicker'
-            }`}
-          />
-          {/* 3) Heavy vignette: the corners fall off into darkness */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-30 bg-[radial-gradient(ellipse_68%_72%_at_50%_42%,transparent_30%,rgb(0_0_0/0.55)_70%,rgb(0_0_0/0.92)_100%)]"
-          />
-          {/* 4) Now and then the power dips for a moment (motion-safe only) */}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 bg-black opacity-0 motion-safe:animate-light-dip" />
-          {/* 5) Faint film grain over the whole scene */}
-          <div aria-hidden="true" className="tv-static pointer-events-none absolute inset-[-10%] z-30 opacity-40 motion-safe:animate-noise" />
-
-          {/* Power indicator (visual only) */}
-          <div className="absolute bottom-[2.5%] left-[1.5%] z-40 font-pixel text-[0.9cqw] leading-relaxed text-stone-100 [text-shadow:0_0.15cqw_0_#000]">
-            <p>
-              Power left: <span className="text-monitor">{Math.round(state.power)}%</span>
-            </p>
-            <p className="flex items-center gap-[0.4cqw]">
-              Usage:
-              {[1, 2, 3, 4, 5].map((bar) => (
-                <span
-                  key={bar}
-                  aria-hidden="true"
-                  className={`inline-block h-[1.2cqw] w-[0.7cqw] ${bar <= usage ? USAGE_COLORS[bar - 1] : 'bg-stage-700'}`}
-                />
-              ))}
-              <span className="sr-only">{usage} of 5</span>
-            </p>
-          </div>
-        </div>
+          <span className="sr-only">{usage} of 5</span>
+        </p>
       </div>
-
-      {/* Captions (doors, lights, characters), announced politely */}
-      <p aria-live="polite" className="mt-2 min-h-6 font-pixel text-[10px] leading-relaxed text-monitor sm:text-xs">
-        {state.caption}
-      </p>
-
-      {/* Turn your head on narrow screens */}
-      <div className="mt-2 flex justify-between gap-2 lg:hidden">
-        <button type="button" onClick={() => look(-1)} className={BUTTON_PIXEL_SECONDARY}>
-          ◀ Look left
-        </button>
-        <button type="button" onClick={() => look(1)} className={BUTTON_PIXEL_SECONDARY}>
-          Look right ▶
-        </button>
-      </div>
-    </div>
+    </WideScene>
   )
 }
 

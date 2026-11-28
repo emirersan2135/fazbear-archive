@@ -29,6 +29,7 @@ import LoadMoreButton from '../components/common/LoadMoreButton.jsx'
 import SectionHeading from '../components/common/SectionHeading.jsx'
 import CardGrid from '../components/cards/CardGrid.jsx'
 import LocationCard from '../components/cards/LocationCard.jsx'
+import { pickRandom } from '../utils/random.js'
 
 const PAGE_SIZE = 9
 
@@ -71,7 +72,7 @@ function LocationsPage() {
 
   function openRandom() {
     if (locations.length === 0) return
-    navigate(`/locations/${locations[Math.floor(Math.random() * locations.length)].id}`)
+    navigate(`/locations/${pickRandom(locations).id}`)
   }
 
   const renderCard = (location) => (

@@ -34,6 +34,7 @@ import SectionHeading from '../components/common/SectionHeading.jsx'
 import CardGrid from '../components/cards/CardGrid.jsx'
 import BookCard from '../components/cards/BookCard.jsx'
 import BookShelf from '../components/cards/BookShelf.jsx'
+import { pickRandom } from '../utils/random.js'
 
 const PAGE_SIZE = 12
 
@@ -86,7 +87,7 @@ function BooksPage() {
 
   function openRandom() {
     if (books.length === 0) return
-    navigate(`/books/${books[Math.floor(Math.random() * books.length)].id}`)
+    navigate(`/books/${pickRandom(books).id}`)
   }
 
   return (

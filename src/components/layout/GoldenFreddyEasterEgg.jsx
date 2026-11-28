@@ -14,6 +14,7 @@ import { pickMainCast } from '../../utils/mainCast.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
 import { useFetch } from '../../hooks/useFetch.js'
 import GoldenFreddyJumpscare from './GoldenFreddyJumpscare.jsx'
+import { pickRandom } from '../../utils/random.js'
 
 const STORAGE_KEY = 'fazbear-golden-freddy:v1' // "rolled" or "dismissed"
 const CHANCE = 1 / 8
@@ -66,7 +67,7 @@ function shouldAppear() {
 
 function GoldenFreddyEasterEgg() {
   const [appears] = useState(shouldAppear)
-  const [corner] = useState(() => CORNER_CLASSES[Math.floor(Math.random() * CORNER_CLASSES.length)])
+  const [corner] = useState(() => pickRandom(CORNER_CLASSES))
   const [delayOver, setDelayOver] = useState(false)
   const [urlIndex, setUrlIndex] = useState(0)
   const [loaded, setLoaded] = useState(false)

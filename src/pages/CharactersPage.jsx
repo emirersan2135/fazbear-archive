@@ -33,6 +33,7 @@ import EmptyState from '../components/common/EmptyState.jsx'
 import LoadMoreButton from '../components/common/LoadMoreButton.jsx'
 import CardGrid from '../components/cards/CardGrid.jsx'
 import CharacterCard from '../components/cards/CharacterCard.jsx'
+import { pickRandom } from '../utils/random.js'
 
 const PAGE_SIZE = 12
 
@@ -94,7 +95,7 @@ function CharactersPage() {
 
   function openRandom() {
     if (mainCast.length === 0) return
-    const random = mainCast[Math.floor(Math.random() * mainCast.length)]
+    const random = pickRandom(mainCast)
     navigate(`/animatronics/${random.id}`)
   }
 

@@ -9,7 +9,7 @@
 // While it rings, an old telephone bell plays (Web Audio, see usePhoneRing).
 import { useEffect, useState } from 'react'
 import PixelDialog from '../common/PixelDialog.jsx'
-import { BUTTON_PIXEL } from '../common/buttonStyles.js'
+import { BUTTON_PIXEL, BUTTON_PIXEL_GO } from '../common/buttonStyles.js'
 import { usePhoneRing } from '../../hooks/usePhoneRing.js'
 
 const DECLINE_CLOSE_MS = 1200
@@ -71,7 +71,7 @@ function PhoneGuyCall({ messages, onClose }) {
           <p className="font-pixel text-sm text-stone-100 sm:text-base">INCOMING CALL</p>
           <p className="font-display text-2xl text-stone-400">Night 1 · Freddy Fazbear&apos;s Pizza</p>
           <div className="flex flex-wrap justify-center gap-3">
-            <button type="button" onClick={() => setStatus('answered')} className={`${BUTTON_PIXEL} border-monitor text-monitor`}>
+            <button type="button" onClick={() => setStatus('answered')} className={BUTTON_PIXEL_GO}>
               Answer
             </button>
             <button type="button" onClick={() => setStatus('declined')} className={BUTTON_PIXEL}>
