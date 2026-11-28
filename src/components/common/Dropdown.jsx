@@ -2,9 +2,12 @@
 // FNaF look). Follows the WAI-ARIA "select-only combobox" pattern: focus stays
 // on the trigger, aria-activedescendant points at the highlighted option.
 // Used by SelectFilter (filters and the Sort control).
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 
 const TYPEAHEAD_RESET_MS = 600
+const LIST_MAX_HEIGHT = 256 // px (max-h-64)
+const LIST_MIN_HEIGHT = 120 // px: below this, open upwards if there is more room there
+const NAVBAR_HEIGHT = 64 // px: the sticky navbar covers the top of the screen
 
 /**
  * @param {{
@@ -22,6 +25,10 @@ function Dropdown({ labelId, value, onChange, options }) {
 
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(0)
+  // Where the open list fits: below or above the trigger, and how tall it may be.
+  // On a landscape phone (360px high) a 256px list below the trigger would end
+  // off-screen, so it gets the room that is really there.
+  const [placement, setPlacement] = useState({ up: false, maxHeight: LIST_MAX_HEIGHT })
   const containerRef = useRef(null)
   const triggerRef = useRef(null)
   const typeahead = useRef({ text: '', timeoutId: null })
@@ -118,6 +125,17 @@ function Dropdown({ labelId, value, onChange, options }) {
     }
   }
 
+  // Measure the free space before the list is painted (no flash in the wrong place).
+  useLayoutEffect(() => {
+    if (!open || !triggerRef.current) return
+    const rect = triggerRef.current.getBoundingClientRect()
+    const screenHeight = window.visualViewport?.height ?? window.innerHeight
+    const below = screenHeight - rect.bottom - 8
+    const above = rect.top - NAVBAR_HEIGHT - 8
+    const up = below < Math.min(LIST_MAX_HEIGHT, LIST_MIN_HEIGHT * 2) && above > below
+    setPlacement({ up, maxHeight: Math.max(LIST_MIN_HEIGHT, Math.min(LIST_MAX_HEIGHT, up ? above : below)) })
+  }, [open])
+
   // Click/tap outside closes the list.
   useEffect(() => {
     if (!open) return undefined
@@ -177,7 +195,9 @@ function Dropdown({ labelId, value, onChange, options }) {
           aria-labelledby={labelId}
           // Clicking an option must not blur the trigger (focus stays there).
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 min-w-full overflow-y-auto border-2 border-stone-300 bg-stage-950 py-1 shadow-[0_8px_24px_rgb(0_0_0/0.6)] motion-safe:animate-monitor-up"
+          // Inline style only for the measured height (see placement above).
+          style={{ maxHeight: placement.maxHeight }}
+          className={`absolute inset-x-0 z-30 min-w-full overflow-y-auto border-2 ${placement.up ? 'bottom-full mb-1' : 'top-full mt-1'} border-stone-300 bg-stage-950 py-1 shadow-[0_8px_24px_rgb(0_0_0/0.6)] motion-safe:animate-monitor-up`}
         >
           {options.map((option, index) => {
             const isSelected = index === selectedIndex

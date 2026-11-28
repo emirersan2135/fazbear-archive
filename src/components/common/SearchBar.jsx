@@ -43,14 +43,14 @@ function SearchBar({ value, onChange, placeholder = 'Search…', label = 'Search
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
         autoComplete="off"
-        className="h-11 w-full rounded border border-stage-600 bg-stage-800 pr-10 pl-10 text-stone-100 placeholder:text-stone-500 focus-visible:border-monitor focus-visible:ring-2 focus-visible:ring-monitor/50 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded border border-stage-600 bg-stage-800 pr-10 pl-10 pointer-coarse:pr-12 text-stone-100 placeholder:text-stone-500 focus-visible:border-monitor focus-visible:ring-2 focus-visible:ring-monitor/50 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {value && (
         <button
           type="button"
           onClick={clear}
           aria-label="Clear search"
-          className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 place-items-center rounded text-xl leading-none text-stone-400 hover:text-stone-100 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
+          className="absolute top-1/2 right-1.5 grid size-8 -translate-y-1/2 pointer-coarse:right-0 pointer-coarse:size-11 place-items-center rounded text-xl leading-none text-stone-400 hover:text-stone-100 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
         >
           <span aria-hidden="true">×</span>
         </button>

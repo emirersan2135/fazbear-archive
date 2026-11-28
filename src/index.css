@@ -260,14 +260,48 @@
   background-size: 280px 280px, 48px 48px;
 }
 
+/* Touch devices: an invisible hit area of at least 44 x 44 px around a small
+   control (a tag, a breadcrumb link), so it is easy to tap without making it
+   look bigger. Only for coarse pointers; the element must be positioned
+   (relative/absolute) so the ::after box is placed around it. */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+  }
+}
+
 /* Base element styles */
 @layer base {
   html {
     color-scheme: dark; /* dark native scrollbars and form controls */
   }
 
+  /* --app-h: the visible screen height. 100dvh follows the mobile browser bar
+     (100vh would hide the bottom of a full-screen game under it); browsers
+     without dvh fall back to 100vh. Used by the games' size formulas. */
+  :root {
+    --app-h: 100vh;
+  }
+  @supports (height: 100dvh) {
+    :root {
+      --app-h: 100dvh;
+    }
+  }
+
   body {
     @apply min-h-screen bg-stage-950 font-sans text-stone-200 antialiased;
+    /* Landscape phones with a notch (viewport-fit=cover in index.html): keep
+       the page out of the rounded corners and the camera cut-out. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 
   ::selection {

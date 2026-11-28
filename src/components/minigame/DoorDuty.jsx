@@ -120,7 +120,7 @@ function DoorDuty({ cast, best, onFinish, onExit }) {
       />
 
       {/* The office, as on the home page: 16:9, as big as the screen allows */}
-      <div className="@container relative aspect-video w-[min(100%,calc((100dvh-15rem)*16/9))] min-w-72 overflow-hidden border-2 border-stage-700 bg-[linear-gradient(180deg,#0a0908,#16130f_45%,#100d0b)]">
+      <div className="@container relative aspect-video w-[min(100%,calc((var(--app-h)-15rem)*16/9))] min-w-72 overflow-hidden border-2 border-stage-700 bg-[linear-gradient(180deg,#0a0908,#16130f_45%,#100d0b)]">
         <div
           aria-hidden="true"
           className="absolute inset-x-0 top-[64%] h-[7%] bg-[conic-gradient(#5a1212_25%,#0b0b0b_0_50%,#5a1212_0_75%,#0b0b0b_0)] bg-size-[2.4cqw_2.4cqw]"
@@ -198,7 +198,7 @@ function DoorDuty({ cast, best, onFinish, onExit }) {
           ))}
       </div>
 
-      {/* Big buttons for touch screens, with the keyboard keys */}
+      {/* Big buttons for touch screens, with the keyboard keys (keys hidden on touch screens) */}
       <div className="grid w-full max-w-2xl grid-cols-2 gap-2 sm:grid-cols-4">
         {CONTROL_BUTTONS.map((control) => {
           const on = control.action === 'toggleDoor' ? state.doors[control.side] : state.lights[control.side]
@@ -210,7 +210,7 @@ function DoorDuty({ cast, best, onFinish, onExit }) {
               onClick={() => actions[control.action](control.side)}
               className={BUTTON_PIXEL}
             >
-              <span className="text-stone-500">{control.key}</span> {control.label}
+              <span className="text-stone-500 pointer-coarse:hidden">{control.key}</span> {control.label}
               <span aria-hidden="true" className={on ? 'text-monitor' : 'text-stage-600'}>
                 ●
               </span>

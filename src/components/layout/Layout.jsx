@@ -16,7 +16,7 @@ function Layout() {
   return (
     // The camera map panel's open state is shared by the navbar and the office's CRT monitor.
     <CameraMapProvider>
-    <div className="pizzeria-floor flex min-h-screen flex-col">
+    <div className="pizzeria-floor flex min-h-screen flex-col supports-[height:100dvh]:min-h-dvh">
       {/* Keyboard users can jump past the navbar. Hidden until it gets focus. */}
       <a
         href="#main-content"

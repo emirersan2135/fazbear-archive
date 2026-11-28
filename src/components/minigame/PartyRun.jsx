@@ -42,10 +42,15 @@ const LOST_REASONS = { time: "TIME'S UP", caught: 'CAUGHT ONE TIME TOO MANY', up
 function Controls() {
   return (
     <ul className="space-y-1 text-left font-display text-lg leading-snug text-stone-300 sm:text-xl">
-      <li>Arrow keys / WASD (or the D-pad): walk. Hold to keep walking.</li>
+      {/* Keyboard hints on computers, touch hints on phones and tablets */}
+      <li className="pointer-coarse:hidden">Arrow keys / WASD: walk. Hold to keep walking.</li>
+      <li className="hidden pointer-coarse:list-item">D-pad: walk. Hold a button to keep walking.</li>
       <li>Walk onto the kitchen counter to pick up a cake.</li>
       <li>Stand next to a waiting table to deliver it.</li>
-      <li>Avoid the animatronics. P or Esc: pause.</li>
+      <li>
+        Avoid the animatronics.<span className="pointer-coarse:hidden"> P or Esc: pause.</span>
+        <span className="hidden pointer-coarse:inline"> Pause button: pause.</span>
+      </li>
     </ul>
   )
 }
@@ -178,8 +183,12 @@ function PartyRun({ cast, best, onFinish, onExit }) {
     <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col items-center gap-2 px-3 py-2">
       <PartyRunHud state={state} />
 
-      {/* The map keeps its 24:14 shape and fits the free height (less on touch screens, for the D-pad) */}
-      <div className="relative w-[min(100%,calc((100dvh-10rem)*24/14))] pointer-coarse:w-[min(100%,calc((100dvh-22rem)*24/14))]">
+      {/* Map + touch controls. Landscape touch screens (a phone on its side) put the
+          D-pad next to the map, because there is no room for it below. */}
+      <div className="flex w-full flex-col items-center gap-2 landscape:pointer-coarse:flex-row landscape:pointer-coarse:justify-center landscape:pointer-coarse:gap-4">
+      {/* The map keeps its 24:14 shape and fits the free height (portrait touch: minus the D-pad below it;
+          landscape touch: minus the D-pad column next to it) */}
+      <div className="relative w-[min(100%,calc((var(--app-h)-10rem)*24/14))] portrait:pointer-coarse:w-[min(100%,calc((var(--app-h)-22rem)*24/14))] landscape:pointer-coarse:w-[min(calc(100%-12rem),calc((var(--app-h)-8rem)*24/14))]">
         <PartyRunMap state={state} castByName={castByName} />
 
         {phase === 'intro' && (
@@ -231,7 +240,16 @@ function PartyRun({ cast, best, onFinish, onExit }) {
         )}
       </div>
 
-      <DPad onPress={press} onRelease={release} />
+      <div className="flex flex-col items-center gap-2">
+        <DPad onPress={press} onRelease={release} />
+        {/* Touch screens have no P/Esc key, so they get a Pause button */}
+        {phase === 'playing' && !paused && (
+          <button type="button" onClick={togglePause} className={`${BUTTON_PIXEL} hidden pointer-coarse:inline-flex`}>
+            ❚❚ Pause
+          </button>
+        )}
+      </div>
+      </div>
 
       {/* Deliveries, hits and level events for screen readers */}
       <p aria-live="polite" className="sr-only">

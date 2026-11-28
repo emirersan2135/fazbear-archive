@@ -8,8 +8,8 @@ const EXTERNAL_LINK_CLASS =
 
 function Footer() {
   return (
-    <footer className="border-t border-stage-700 bg-stage-900/80">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-stone-400 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
+    <footer className="border-t border-stage-700 bg-stage-900/80 pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-base text-stone-400 pointer-fine:lg:text-sm sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
         {/* About / credits */}
         <div className="space-y-2">
           <p className="font-display text-2xl leading-none text-spotlight">Fazbear Archive</p>
@@ -46,12 +46,12 @@ function Footer() {
         {/* Quick links, generated from the camera config */}
         <nav aria-label="Footer" className="md:justify-self-end">
           <p className="mb-2 font-display text-xl leading-none text-monitor">Cameras</p>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-1 pointer-coarse:gap-y-0">
             {CAMERAS.map((camera) => (
               <li key={camera.id}>
                 <Link
                   to={camera.path}
-                  className="rounded hover:text-stone-100 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
+                  className="rounded hover:text-stone-100 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center pointer-coarse:gap-1 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
                 >
                   <span className="font-display text-stone-500">CAM {camera.id}</span> {camera.label}
                 </Link>

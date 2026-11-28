@@ -55,7 +55,7 @@ function SoundButton() {
       aria-pressed={soundOn}
       aria-label="Sound on/off"
       title={soundOn ? 'Sound is on' : 'Sound is off'}
-      className={`inline-flex size-11 items-center justify-center rounded border focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none ${
+      className={`inline-flex size-11 shrink-0 items-center justify-center rounded border focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none ${
         soundOn ? 'border-stage-600 text-monitor hover:bg-stage-800' : 'border-stage-700 text-stone-500 hover:bg-stage-800'
       }`}
     >
@@ -118,14 +118,14 @@ function Navbar() {
   }, [mapOpen, closeMap])
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-50 border-b border-stage-700 bg-stage-950/85 backdrop-blur-md">
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-stage-700 bg-stage-950/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         {/* Logo */}
         <Link
           to="/"
           // aria-label keeps the link's name even when the text below is hidden.
           aria-label="Fazbear Archive, home"
-          className="flex shrink-0 items-center gap-2 rounded focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none"
+          className="flex min-h-11 min-w-11 shrink-0 items-center gap-2 rounded focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none"
         >
           <img src="/logo.svg" alt="" width="36" height="36" className="size-9" />
           {/* Text hidden on the narrowest phones (room for the sound and menu buttons)
@@ -164,7 +164,7 @@ function Navbar() {
             onClick={toggleMap}
             aria-expanded={mapOpen}
             aria-controls={MAP_PANEL_ID}
-            className={`hidden items-center gap-1.5 border-2 px-2 py-1 font-display text-lg leading-none transition-colors focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none md:inline-flex ${
+            className={`hidden items-center gap-1.5 border-2 px-2 py-1 font-display pointer-coarse:min-h-11 text-lg leading-none transition-colors focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none md:inline-flex ${
               mapOpen ? 'border-monitor bg-monitor text-stage-950' : 'border-stone-300 text-stone-100 hover:border-monitor'
             }`}
           >
@@ -179,7 +179,7 @@ function Navbar() {
             aria-label={mapOpen ? 'Close camera map' : 'Open camera map'}
             aria-expanded={mapOpen}
             aria-controls={MAP_PANEL_ID}
-            className="inline-flex size-11 items-center justify-center rounded border border-stage-600 text-stone-200 hover:bg-stage-800 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none md:hidden"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded border border-stage-600 text-stone-200 hover:bg-stage-800 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none md:hidden"
           >
             <MenuIcon open={mapOpen} />
           </button>
@@ -191,7 +191,7 @@ function Navbar() {
       {mapOpen && (
         <div
           id={MAP_PANEL_ID}
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-stage-700 bg-stage-950/95 backdrop-blur-md motion-safe:animate-monitor-up"
+          className="absolute inset-x-0 top-full max-h-[calc(var(--app-h)-4rem)] overflow-y-auto border-b border-stage-700 bg-stage-950/95 backdrop-blur-md motion-safe:animate-monitor-up"
         >
           <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
             <CameraMap

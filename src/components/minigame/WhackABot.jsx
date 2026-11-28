@@ -114,9 +114,11 @@ function WhackABot({ cast, best, onFinish, onExit }) {
         <div className="h-full bg-spotlight" style={{ width: `${(state.timeLeft / ROUND_MS) * 100}%` }} />
       </div>
 
+      {/* Table + touch Pause button: side by side on a phone held sideways (too little height for both) */}
+      <div className="flex w-full flex-col items-center gap-3 landscape:pointer-coarse:flex-row landscape:pointer-coarse:justify-center">
       {/* The long party table with nine holes (the hammer is the mouse cursor) */}
       <div
-        className="@container relative w-[min(100%,calc((100dvh-14rem)*1.25))] rounded-[2cqw] border-[0.8cqw] border-[#5b3a1e] bg-[conic-gradient(#b91c1c_25%,#f5f5f4_0_50%,#b91c1c_0_75%,#f5f5f4_0)] bg-size-[8cqw_8cqw] p-[4cqw] shadow-[0_2cqw_4cqw_rgb(0_0_0/0.8)]"
+        className="@container relative w-[min(100%,calc((var(--app-h)-14rem)*1.25))] landscape:pointer-coarse:w-[min(calc(100%-10rem),calc((var(--app-h)-10rem)*1.25))] rounded-[2cqw] border-[0.8cqw] border-[#5b3a1e] bg-[conic-gradient(#b91c1c_25%,#f5f5f4_0_50%,#b91c1c_0_75%,#f5f5f4_0)] bg-size-[8cqw_8cqw] p-[4cqw] shadow-[0_2cqw_4cqw_rgb(0_0_0/0.8)]"
         style={{ cursor: HAMMER_CURSOR }}
       >
         {/* Party hats on the table (decoration) */}
@@ -153,7 +155,7 @@ function WhackABot({ cast, best, onFinish, onExit }) {
                     <ApiImage path={character.img} alt="" aspect="none" fit="cover" className="size-full" />
                   </span>
                 )}
-                <span aria-hidden="true" className="absolute bottom-[4%] left-1/2 -translate-x-1/2 font-pixel text-[2.2cqw] text-stone-500">
+                <span aria-hidden="true" className="absolute bottom-[4%] left-1/2 -translate-x-1/2 font-pixel text-[2.2cqw] text-stone-500 pointer-coarse:hidden">
                   {HOLE_KEYS[index]}
                 </span>
               </button>
@@ -177,9 +179,12 @@ function WhackABot({ cast, best, onFinish, onExit }) {
             <div className="flex max-w-md flex-col items-center gap-3 text-center">
               <PixelBanner text={paused ? 'PAUSED' : 'WHACK-A-BOT'} tone="info" size="sm" />
               <ul className="space-y-1 font-display text-lg leading-snug text-stone-200">
-                <li>Click/tap the heads, or press 1-9 (numpad layout).</li>
+                <li className="pointer-coarse:hidden">Click the heads, or press 1-9 (numpad layout).</li>
+                <li className="hidden pointer-coarse:list-item">Tap the heads as fast as you can.</li>
                 <li>Never hit Golden Freddy. 45 seconds, 3 lives.</li>
-                <li>Hits in a row give a combo bonus. P: pause.</li>
+                <li>
+                  Hits in a row give a combo bonus.<span className="pointer-coarse:hidden"> P: pause.</span>
+                </li>
               </ul>
               {paused ? (
                 <div className="flex flex-wrap justify-center gap-2">
@@ -201,6 +206,14 @@ function WhackABot({ cast, best, onFinish, onExit }) {
             </div>
           </div>
         )}
+      </div>
+
+      {/* Touch screens have no P key, so they get a Pause button */}
+      {phase === 'playing' && !paused && (
+        <button type="button" onClick={togglePause} className={`${BUTTON_PIXEL} hidden pointer-coarse:inline-flex`}>
+          ❚❚ Pause
+        </button>
+      )}
       </div>
 
       <p aria-live="polite" className="sr-only">

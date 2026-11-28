@@ -19,7 +19,7 @@ function ActiveFilters({ filters, onClearAll }) {
           type="button"
           onClick={filter.onRemove}
           aria-label={`Remove ${filter.label}: ${filter.value}`}
-          className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-monitor/50 bg-monitor/10 px-3 text-sm text-monitor hover:bg-monitor/20 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
+          className="inline-flex min-h-8 items-center pointer-coarse:min-h-11 gap-1.5 rounded-full border border-monitor/50 bg-monitor/10 px-3 text-sm text-monitor hover:bg-monitor/20 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
         >
           <span className="text-stone-400">{filter.label}:</span>
           {filter.value}
@@ -32,7 +32,7 @@ function ActiveFilters({ filters, onClearAll }) {
         <button
           type="button"
           onClick={onClearAll}
-          className="min-h-8 rounded px-2 text-sm text-stone-400 underline-offset-2 hover:text-stone-100 hover:underline focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
+          className="min-h-8 rounded px-2 pointer-coarse:min-h-11 text-sm text-stone-400 underline-offset-2 hover:text-stone-100 hover:underline focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
         >
           Clear all
         </button>

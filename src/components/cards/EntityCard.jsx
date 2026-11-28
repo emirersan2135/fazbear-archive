@@ -103,9 +103,10 @@ function EntityCard({
         </div>
 
         <div className="flex flex-1 flex-col gap-1 p-3">
-          <h3 className="line-clamp-2 font-semibold text-stone-100 group-hover:text-monitor">{title}</h3>
+          {/* hyphens-auto + break-words: one long name ("Springbonnie") never sticks out of a narrow phone card */}
+          <h3 className="line-clamp-2 font-semibold break-words hyphens-auto text-stone-100 group-hover:text-monitor">{title}</h3>
           {aka && <p className="truncate font-display text-base leading-none text-stone-500">a.k.a. {aka}</p>}
-          {subtitle && <p className="line-clamp-2 text-sm text-stone-400">{subtitle}</p>}
+          {subtitle && <p className="line-clamp-2 text-sm break-words hyphens-auto text-stone-400">{subtitle}</p>}
           {tags.length > 0 && (
             // Plain labels here: the whole card is already a link, and a link
             // inside a link is invalid HTML. The detail page shows clickable tags.

@@ -54,7 +54,7 @@ function BiographyPanel({
       )}
 
       {/* Plain text only: React escapes it, no HTML from the wiki is ever inserted. */}
-      {!loading && <p className="leading-relaxed text-stone-200">{bio ? bio.text : fallbackText}</p>}
+      {!loading && <p className="max-w-prose leading-relaxed text-stone-200">{bio ? bio.text : fallbackText}</p>}
 
       {!loading && bio && (
         <p className="mt-3 text-xs text-stone-500">

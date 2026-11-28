@@ -41,7 +41,7 @@ function CharacterColumn({ character, cam }) {
       </div>
       <Link
         to={`/animatronics/${character.id}`}
-        className="rounded font-display text-3xl leading-none text-spotlight hover:underline focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none"
+        className="touch-target relative rounded font-display text-3xl leading-none text-spotlight hover:underline focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none"
       >
         {character.displayName}
       </Link>

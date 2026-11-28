@@ -17,7 +17,7 @@ function StarRow() {
         type="button"
         onClick={() => setOpen(true)}
         aria-label={`Night records: ${unlockedCount} of ${total} stars`}
-        className="mt-3 inline-flex items-center gap-1.5 rounded focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none"
+        className="mt-3 inline-flex items-center gap-1.5 rounded pointer-coarse:min-h-11 focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none"
       >
         {achievements.map((achievement) => (
           <PixelStar key={achievement.id} unlocked={achievement.unlocked} className="size-6 sm:size-7" />
@@ -47,7 +47,7 @@ function StarRow() {
                     {achievement.title}
                     <span className="sr-only">{achievement.unlocked ? ' (unlocked)' : ' (locked)'}</span>
                   </p>
-                  <p className="mt-1 text-sm text-stone-400">{achievement.unlocked ? achievement.description : achievement.hint}</p>
+                  <p className="mt-1 text-base text-stone-400">{achievement.unlocked ? achievement.description : achievement.hint}</p>
                 </div>
               </li>
             ))}

@@ -3,7 +3,7 @@
 import { useFavorites } from '../../context/FavoritesContext.jsx'
 
 const SIZE_CLASSES = {
-  sm: 'size-9 [&>svg]:size-5',
+  sm: 'size-9 pointer-coarse:size-11 [&>svg]:size-5', // 44px on touch screens
   md: 'size-11 [&>svg]:size-6',
 }
 
@@ -30,7 +30,7 @@ function FavoriteButton({ item, size = 'sm' }) {
       onClick={handleClick}
       aria-pressed={active}
       aria-label={active ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`}
-      className={`grid place-items-center rounded-full border bg-stage-950/80 backdrop-blur-sm transition-colors focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none ${
+      className={`grid shrink-0 place-items-center rounded-full border bg-stage-950/80 backdrop-blur-sm transition-colors focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none ${
         SIZE_CLASSES[size] ?? SIZE_CLASSES.sm
       } ${
         active

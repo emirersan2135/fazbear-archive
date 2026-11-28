@@ -74,7 +74,7 @@ function JukeboxPanel({ playing, soundOn, onPlay, onStop }) {
         </ul>
       </section>
 
-      <p className="text-sm text-stone-500">Fan songs belong to their artists and open on YouTube. The arcade only plays public-domain melodies.</p>
+      <p className="text-base text-stone-500 pointer-fine:lg:text-sm">Fan songs belong to their artists and open on YouTube. The arcade only plays public-domain melodies.</p>
     </div>
   )
 }

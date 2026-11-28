@@ -133,7 +133,7 @@ function CameraMap({
               to={office.to}
               onClick={onNavigate}
               aria-label={`${office.label ?? 'YOU'}: the security office (home page)`}
-              className={`${OFFICE_BOX_CLASS} hover:border-monitor hover:text-monitor focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none`}
+              className={`${OFFICE_BOX_CLASS} touch-target hover:border-monitor hover:text-monitor focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none`}
               style={{ left: `${office.x}%`, top: `${office.y}%` }}
             >
               {office.label ?? 'YOU'}

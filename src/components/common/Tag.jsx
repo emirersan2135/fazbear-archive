@@ -25,7 +25,7 @@ function Tag({ children, to, variant = 'default' }) {
     return (
       <Link
         to={to}
-        className={`${classes} hover:brightness-125 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none`}
+        className={`${classes} touch-target relative hover:brightness-125 focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none`}
       >
         {children}
       </Link>

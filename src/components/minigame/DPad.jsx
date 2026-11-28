@@ -21,7 +21,7 @@ function DPad({ onPress, onRelease }) {
           type="button"
           aria-label={arrow.label}
           // touch-none: no scrolling or zooming while the finger is on the pad.
-          className={`${BUTTON_PIXEL} size-14 touch-none select-none ${arrow.cell}`}
+          className={`${BUTTON_PIXEL} size-14 touch-none select-none [-webkit-touch-callout:none] ${arrow.cell}`}
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture?.(event.pointerId)
             onPress(arrow.direction)

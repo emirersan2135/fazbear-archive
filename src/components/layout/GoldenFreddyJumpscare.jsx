@@ -22,7 +22,7 @@ function GoldenFreddyJumpscare({ phase, src, reducedMotion }) {
     // z-90: above the navbar (50), camera transition (60) and glitch overlay (70).
     // No pointer-events-none: it blocks clicks while visible.
     <div
-      role="presentation"
+      aria-hidden="true"
       className={`fixed inset-0 z-90 grid place-items-center overflow-hidden bg-black/95 ${
         phase === 'fading' ? 'animate-fade-out' : ''
       }`}

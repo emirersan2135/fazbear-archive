@@ -36,7 +36,7 @@ function PrizeCounterPanel({ prizes, castByName }) {
               {prize.won ? (
                 <p className="font-pixel text-[10px] text-spotlight">WON</p>
               ) : (
-                <p className="text-xs text-stone-400">{prize.goal}</p>
+                <p className="text-base text-stone-400 pointer-fine:lg:text-xs">{prize.goal}</p>
               )}
             </li>
           )

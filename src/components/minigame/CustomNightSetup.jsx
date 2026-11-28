@@ -34,7 +34,7 @@ function SlotRow({ index, slot, options, onChange }) {
           aria-labelledby={aiId}
           aria-valuetext={`AI level ${slot.ai}`}
           onChange={(event) => onChange({ ...slot, ai: Number(event.target.value) })}
-          className="w-24 accent-spotlight"
+          className="w-24 accent-spotlight pointer-coarse:h-11"
         />
         <button type="button" aria-label={`Raise AI of slot ${index + 1}`} onClick={() => onChange({ ...slot, ai: clampAi(slot.ai + 1) })} className={`${BUTTON_PIXEL} w-11 px-0`}>
           +

@@ -19,7 +19,8 @@ import GlowingEyes from './GlowingEyes.jsx'
 const SOFT_EDGES = 'mask-x-from-80% mask-t-from-96% mask-b-from-68%'
 // Shown on hover (only on devices that can hover) and on keyboard focus.
 // 150 ms fade; the global reduced-motion rule makes it instant.
-const LIT_ONLY = 'opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100'
+// group-active: on touch screens the flashlight shines while the finger is down.
+const LIT_ONLY = 'opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100'
 // The beam circle that reveals the brighter copy, following the CSS variables.
 const BEAM_SHAPE =
   'mask-[radial-gradient(circle_at_var(--beam-x,50%)_var(--beam-y,40%),black_0,black_22%,transparent_48%)]'

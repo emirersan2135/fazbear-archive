@@ -37,7 +37,7 @@ export const BUTTON_ALARM = `${BASE} border-alarm text-alarm hover:bg-alarm hove
 // Compact 8-bit buttons for the home page title row and the hint row: all the
 // same height and font size, one filled primary and a calm outlined secondary.
 const PIXEL_COMPACT =
-  'inline-flex min-h-10 items-center justify-center border-2 px-4 font-pixel text-[9px] leading-none uppercase transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 sm:text-[10px]'
+  'inline-flex min-h-10 items-center justify-center border-2 px-4 font-pixel pointer-coarse:min-h-11 text-[9px] leading-none uppercase transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-black focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40 sm:text-[10px]'
 
 /** Filled yellow 8-bit button (the main call to action on the home page). */
 export const BUTTON_PIXEL_PRIMARY = `${PIXEL_COMPACT} border-spotlight bg-spotlight text-stage-950 hover:brightness-110 focus-visible:ring-spotlight`

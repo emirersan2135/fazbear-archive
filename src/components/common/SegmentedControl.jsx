@@ -13,7 +13,7 @@ function SegmentedControl({ label, value, onChange, options }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <span className="font-display text-base leading-none text-stone-400">{label}</span>
-      <div role="group" aria-label={label} className="flex h-11 overflow-hidden rounded border-2 border-stone-500">
+      <div role="group" aria-label={label} className="flex h-11 overflow-hidden rounded border-2 pointer-coarse:h-12 border-stone-500">
         {options.map((option) => {
           const active = option.value === value
           return (

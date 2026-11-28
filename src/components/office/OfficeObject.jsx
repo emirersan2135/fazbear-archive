@@ -7,7 +7,7 @@
 // Objects only: the animatronics never change size and get no rectangle around them
 // (AnimatronicBust lights them and draws an oval focus marker instead).
 const OUTLINE =
-  'outline-1 outline-stone-300/30 hover:outline-stone-50/90 hover:brightness-125 focus-visible:outline-stone-50 focus-visible:ring-4 focus-visible:ring-monitor motion-safe:hover:scale-105'
+  'outline-1 outline-stone-300/30 hover:outline-stone-50/90 active:outline-stone-50/90 hover:brightness-125 active:brightness-125 focus-visible:outline-stone-50 focus-visible:ring-4 focus-visible:ring-monitor motion-safe:hover:scale-105'
 
 /**
  * @param {{
@@ -43,14 +43,14 @@ function OfficeObject({
       tabIndex={inactive ? -1 : 0}
       // Inline style only for the data-driven position and size.
       style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.w}%`, height: box.h ? `${box.h}%` : undefined }}
-      className={`group absolute z-35 hover:z-38 focus-visible:z-38 ${rotate} ${outlined ? OUTLINE : 'focus-visible:outline-none'} cursor-pointer rounded-sm transition-[filter,transform,outline-color] ${
+      className={`group touch-target absolute z-35 hover:z-38 focus-visible:z-38 ${rotate} ${outlined ? OUTLINE : 'focus-visible:outline-none'} cursor-pointer rounded-sm transition-[filter,transform,outline-color] ${
         inactive ? 'pointer-events-none' : ''
       }`}
     >
       <span className="block size-full">{children}</span>
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 border-2 border-stone-100 bg-black px-[0.6cqw] py-[0.4cqw] font-pixel text-[0.85cqw] leading-none whitespace-nowrap text-stone-100 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${
+        className={`pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 border-2 border-stone-100 bg-black px-[0.6cqw] py-[0.4cqw] font-pixel text-[0.85cqw] leading-none whitespace-nowrap text-stone-100 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100 ${
           tooltipBelow ? 'top-full mt-[0.5cqw]' : 'bottom-full mb-[0.5cqw]'
         }`}
       >

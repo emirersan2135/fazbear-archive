@@ -49,7 +49,7 @@ function ModalPanel({ title, onClose, children, contentKey, size }) {
   return (
     // Backdrop: a click directly on it (not on the panel) closes the dialog.
     <div
-      className="fixed inset-0 z-80 overflow-y-auto bg-black/80 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-80 overflow-y-auto overscroll-contain bg-black/80 p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:p-6 sm:pt-[max(1.5rem,env(safe-area-inset-top))] sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}

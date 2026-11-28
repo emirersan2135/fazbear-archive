@@ -62,7 +62,7 @@ function GameScreen({ title, onExit, children }) {
       aria-labelledby={titleId}
       tabIndex={-1}
       onKeyDown={handleKeyDown}
-      className="fixed inset-0 z-85 flex flex-col overflow-hidden bg-black text-stone-100 focus:outline-none"
+      className="fixed inset-0 z-85 flex touch-manipulation flex-col overflow-hidden bg-black pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] text-stone-100 focus:outline-none"
     >
       <div className="relative z-10 flex items-center justify-between gap-3 border-b-2 border-stage-700 px-3 py-2 sm:px-5">
         <h2 id={titleId} className="font-pixel text-[10px] leading-tight text-monitor sm:text-sm">

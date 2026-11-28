@@ -22,7 +22,7 @@ function DetailNav({ sectionLabel, sectionTo, currentLabel, previous, next }) {
           <li>
             <Link
               to={sectionTo}
-              className="rounded text-monitor hover:underline focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
+              className="touch-target relative rounded text-monitor hover:underline focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
             >
               {sectionLabel}
             </Link>

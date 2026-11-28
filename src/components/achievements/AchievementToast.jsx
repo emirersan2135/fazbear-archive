@@ -20,7 +20,7 @@ function AchievementToast() {
 
   return (
     // Always mounted, so screen readers announce every new toast.
-    <div aria-live="polite" className="pointer-events-none fixed right-3 bottom-3 z-90">
+    <div aria-live="polite" className="pointer-events-none fixed right-[max(0.75rem,env(safe-area-inset-right))] bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-90">
       {toast && (
         <div
           key={toast.key}

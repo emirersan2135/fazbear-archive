@@ -74,7 +74,7 @@ function MusicBoxControl({ progress, onHoldStart, onHoldEnd, disabled = false })
 
       <div aria-hidden="true" className="relative border border-stone-300 px-3 py-1 text-center font-display leading-none">
         <p className="text-2xl text-stone-100">Wind Up Music Box</p>
-        <p className="mt-1 text-base text-stone-400">click &amp; hold</p>
+        <p className="mt-1 text-base text-stone-400">press &amp; hold</p>
       </div>
 
       <span className="sr-only" aria-live="polite">

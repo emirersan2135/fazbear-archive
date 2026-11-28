@@ -75,7 +75,7 @@ function SeriesInfobox({ facts, counts, games, gamesLoading }) {
                 <li key={game.key}>
                   <Link
                     to={`/locations?game=${encodeURIComponent(game.key)}`}
-                    className="rounded text-stone-200 underline-offset-2 hover:text-monitor hover:underline focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
+                    className="rounded text-stone-200 underline-offset-2 pointer-coarse:inline-flex pointer-coarse:min-h-11 pointer-coarse:items-center hover:text-monitor hover:underline focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
                   >
                     {game.game}
                   </Link>
