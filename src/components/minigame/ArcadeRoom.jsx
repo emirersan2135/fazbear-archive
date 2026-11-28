@@ -1,8 +1,8 @@
 // The Fazbear Arcade room, drawn with CSS and SVG: a dark brick wall with a
 // checkered stripe, a blue/black tiled floor in perspective, a green neon
 // "ARCADE" sign, a neon ring around Freddy's API image, a "PARTY!" poster, a
-// "PRIZES!" machine with pixel API images on its shelves, a bench and the four
-// cabinets. Colored light pools on the floor and faint film grain.
+// "PRIZES!" machine with pixel API images on its shelves, a jukebox, a bench
+// and the four cabinets. Colored light pools on the floor and faint film grain.
 // The only characters in the room are the API's own images.
 //
 // A note from me: FNaF hid its darkest story in little 8-bit minigames that
@@ -13,6 +13,7 @@ import WideScene from '../common/WideScene.jsx'
 import { ARCADE_GAMES } from '../../utils/arcadeGames.js'
 import ArcadeCabinet from './ArcadeCabinet.jsx'
 import PixelatedImage from './PixelatedImage.jsx'
+import Jukebox from './Jukebox.jsx'
 
 // Cabinet boxes (percent of the room), in ARCADE_GAMES order.
 const CABINET_BOXES = [
@@ -69,9 +70,11 @@ function PrizeMachine({ prizes }) {
  *   bestScores: Record<string, number>,
  *   insertingId: string | null,
  *   onPlay: (game: object) => void,
+ *   jukeboxPlaying: boolean,
+ *   onOpenJukebox: () => void,
  * }} props
  */
-function ArcadeRoom({ castByName, bestScores, insertingId, onPlay }) {
+function ArcadeRoom({ castByName, bestScores, insertingId, onPlay, jukeboxPlaying, onOpenJukebox }) {
   const freddy = castByName.get('Freddy Fazbear')
   const prizes = PRIZE_NAMES.map((name) => castByName.get(name)).filter(Boolean)
 
@@ -114,6 +117,9 @@ function ArcadeRoom({ castByName, bestScores, insertingId, onPlay }) {
       )}
 
       <PrizeMachine prizes={prizes} />
+
+      {/* Jukebox between the prize machine and the cabinets, above the bench */}
+      <Jukebox playing={jukeboxPlaying} onOpen={onOpenJukebox} box={{ x: 19, y: 30, w: 8, h: 37 }} />
 
       {/* Wooden bench */}
       <div aria-hidden="true" className="absolute top-[70%] left-[18%] z-10 h-[9%] w-[16%]">

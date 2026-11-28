@@ -73,6 +73,8 @@ const EFFECTS = {
   wrong: { wave: 'square', steps: [[220, 0.14], [165, 0.24]] },
   chime: { wave: 'triangle', steps: [[1047, 0.25], [1319, 0.25], [1568, 0.5]] },
   gameOver: { wave: 'square', steps: [[392, 0.18], [330, 0.18], [262, 0.18], [196, 0.4]] },
+  // Whack-a-Bot
+  bonk: { wave: 'square', steps: [[330, 0.04], [196, 0.07]], volume: 0.07 },
   // Party Run
   pickup: { wave: 'square', steps: [[660, 0.05], [880, 0.08]] },
   deliver: { wave: 'triangle', steps: [[784, 0.09], [988, 0.09], [1319, 0.22]] },
@@ -200,6 +202,117 @@ export function startPhoneRing(onSuspendedChange = () => {}) {
       } catch {
         // stays silent
       }
+    },
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Jukebox: 8-bit loops of two public-domain melodies (19th century), written
+// as notes here: [note name, length in beats]. "R" is a rest. The melody plays
+// on a square wave, a simple bass line on a triangle wave. Only the main
+// theme of each piece, kept short.
+
+const NOTE_STEPS = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 }
+
+/** "A4" -> 440 Hz, "C5" -> 523.25 Hz, "R" -> 0 (rest). */
+export function noteFrequency(note) {
+  const match = /^([A-G][#b]?)(\d)$/.exec(note)
+  if (!match) return 0
+  const midi = (Number(match[2]) + 1) * 12 + NOTE_STEPS[match[1]]
+  return 440 * 2 ** ((midi - 69) / 12)
+}
+
+export const TUNES = {
+  // "Toreador March" – Georges Bizet, from Carmen (1875). Public domain. Main theme, in F.
+  toreador: {
+    bpm: 116,
+    melody: [
+      ['C5', 1.5], ['D5', 0.5], ['C5', 1], ['A4', 1],
+      ['A4', 1], ['A4', 0.5], ['G4', 0.5], ['A4', 0.5], ['Bb4', 0.5], ['A4', 1],
+      ['Bb4', 1.5], ['G4', 0.5], ['C5', 1], ['A4', 1],
+      ['F4', 1], ['D4', 0.5], ['G4', 0.5], ['C4', 2],
+      ['C5', 1.5], ['D5', 0.5], ['C5', 1], ['A4', 1],
+      ['A4', 1], ['A4', 0.5], ['G4', 0.5], ['A4', 0.5], ['Bb4', 0.5], ['A4', 1],
+      ['Bb4', 1], ['G4', 1], ['C5', 1], ['A4', 1],
+      ['G4', 1], ['C5', 1], ['F4', 2],
+    ],
+    bass: [['F2', 4], ['F2', 4], ['C3', 4], ['C3', 4], ['F2', 4], ['F2', 4], ['C3', 4], ['F2', 4]],
+  },
+  // "My Grandfather's Clock" – Henry Clay Work (1876). Public domain. Opening phrases, in C.
+  clock: {
+    bpm: 104,
+    melody: [
+      ['G4', 1],
+      ['C5', 1], ['B4', 0.5], ['C5', 0.5], ['D5', 1], ['C5', 0.5], ['D5', 0.5],
+      ['E5', 1], ['F5', 0.5], ['E5', 0.5], ['A5', 1], ['D5', 0.5], ['D5', 0.5],
+      ['C5', 1], ['C5', 1], ['B4', 1], ['A4', 0.5], ['B4', 0.5],
+      ['C5', 3], ['G4', 1],
+      ['C5', 1], ['B4', 0.5], ['C5', 0.5], ['D5', 1], ['C5', 0.5], ['D5', 0.5],
+      ['E5', 1], ['F5', 0.5], ['E5', 0.5], ['A5', 1], ['D5', 0.5], ['D5', 0.5],
+      ['C5', 1], ['C5', 1], ['B4', 1], ['A4', 0.5], ['B4', 0.5],
+      ['C5', 4],
+    ],
+    bass: [['R', 1], ['C3', 4], ['C3', 4], ['F3', 2], ['G3', 2], ['C3', 4], ['C3', 4], ['C3', 4], ['F3', 2], ['G3', 2], ['C3', 4]],
+  },
+}
+
+// Schedules one voice (a list of notes) from `start`; returns the end time.
+function scheduleVoice(context, notes, { start, beat, wave, volume }) {
+  let time = start
+  for (const [note, beats] of notes) {
+    const frequency = noteFrequency(note)
+    const length = beats * beat
+    if (frequency > 0) {
+      const oscillator = context.createOscillator()
+      const gain = context.createGain()
+      oscillator.type = wave
+      oscillator.frequency.setValueAtTime(frequency, time)
+      gain.gain.setValueAtTime(volume, time)
+      gain.gain.setValueAtTime(volume, time + length * 0.85)
+      gain.gain.linearRampToValueAtTime(0, time + length * 0.98)
+      oscillator.connect(gain).connect(context.destination)
+      oscillator.start(time)
+      oscillator.stop(time + length)
+    }
+    time += length
+  }
+  return time
+}
+
+/**
+ * Plays a tune from TUNES in a loop until stop() is called. Each pass is
+ * scheduled just before the previous one ends. stop() silences it at once and
+ * closes the AudioContext. Never throws; without Web Audio it does nothing.
+ *
+ * @param {keyof typeof TUNES} id
+ * @returns {{ stop: () => void }}
+ */
+export function startTune(id) {
+  const tune = TUNES[id]
+  const context = tune ? createContext() : null
+  if (!context) return { stop() {} }
+  const beat = 60 / tune.bpm
+  let timeoutId = null
+  let stopped = false
+
+  function schedulePass(start) {
+    if (stopped) return
+    const end = Math.max(
+      scheduleVoice(context, tune.melody, { start, beat, wave: 'square', volume: 0.045 }),
+      scheduleVoice(context, tune.bass, { start, beat, wave: 'triangle', volume: 0.07 }),
+    )
+    // Queue the next pass shortly before this one ends.
+    const wait = Math.max(0, (end - context.currentTime - 0.3) * 1000)
+    timeoutId = setTimeout(() => schedulePass(end), wait)
+  }
+  schedulePass(context.currentTime + 0.05)
+
+  return {
+    stop() {
+      if (stopped) return
+      stopped = true
+      clearTimeout(timeoutId)
+      closeContext(context)
     },
   }
 }

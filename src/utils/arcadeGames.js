@@ -40,10 +40,10 @@ export const ARCADE_GAMES = [
     color: {
       stripe: 'bg-sky-500',
       marquee: 'bg-sky-800',
-      glow: '',
+      glow: 'group-hover:shadow-[0_0_2.5cqw_rgb(56_189_248)] group-focus-visible:shadow-[0_0_2.5cqw_rgb(56_189_248)]',
       pool: 'bg-[radial-gradient(ellipse_at_center,rgb(56_189_248/0.2),transparent_70%)]',
     },
-    available: false,
+    available: true,
   },
   {
     id: 'custom',
@@ -53,10 +53,10 @@ export const ARCADE_GAMES = [
     color: {
       stripe: 'bg-emerald-500',
       marquee: 'bg-emerald-800',
-      glow: '',
+      glow: 'group-hover:shadow-[0_0_2.5cqw_rgb(52_211_153)] group-focus-visible:shadow-[0_0_2.5cqw_rgb(52_211_153)]',
       pool: 'bg-[radial-gradient(ellipse_at_center,rgb(52_211_153/0.2),transparent_70%)]',
     },
-    available: false,
+    available: true,
   },
 ]
 

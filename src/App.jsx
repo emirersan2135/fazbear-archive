@@ -1,5 +1,6 @@
 // Route table of the site. Every page is a child of the Layout route, so the
 // navbar, footer and global extras stay mounted while only the page changes.
+import { lazy, Suspense } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Layout from './components/layout/Layout.jsx'
 import HomePage from './pages/HomePage.jsx'
@@ -9,10 +10,18 @@ import LocationsPage from './pages/LocationsPage.jsx'
 import LocationDetailPage from './pages/LocationDetailPage.jsx'
 import BooksPage from './pages/BooksPage.jsx'
 import BookDetailPage from './pages/BookDetailPage.jsx'
-import MinigamePage from './pages/MinigamePage.jsx'
 import FavoritesPage from './pages/FavoritesPage.jsx'
 import TimelinePage from './pages/TimelinePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+
+// The arcade (four games, the jukebox) is the biggest page, so its code is
+// loaded only when someone opens /minigame (code splitting with React.lazy).
+const MinigamePage = lazy(() => import('./pages/MinigamePage.jsx'))
+
+/** Shown for a moment while the arcade's code downloads. */
+function PageLoading() {
+  return <p className="py-20 text-center font-pixel text-xs text-monitor">LOADING…</p>
+}
 
 function App() {
   return (
@@ -26,7 +35,14 @@ function App() {
         <Route path="/locations/:id" element={<LocationDetailPage />} />
         <Route path="/books" element={<BooksPage />} />
         <Route path="/books/:id" element={<BookDetailPage />} />
-        <Route path="/minigame" element={<MinigamePage />} />
+        <Route
+          path="/minigame"
+          element={
+            <Suspense fallback={<PageLoading />}>
+              <MinigamePage />
+            </Suspense>
+          }
+        />
         <Route path="/favorites" element={<FavoritesPage />} />
         <Route path="/timeline" element={<TimelinePage />} />
         {/* Any other URL: 404 page */}

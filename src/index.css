@@ -47,6 +47,10 @@
   --animate-coin-drop: coin-drop 0.6s ease-in both;
   --animate-blink-fast: blink 0.4s steps(1, end) infinite;
   --animate-flash-once: flash-once 0.9s steps(1, end) 1.2s both;
+  --animate-pop-up: pop-up 0.15s ease-out both;
+  --animate-squash: squash 0.25s ease-out both;
+  --animate-neon-cycle: neon-cycle 6s linear infinite;
+  --animate-equalizer: equalizer 0.6s ease-in-out infinite alternate;
 
   /* Mostly steady light with a few short dips, like a failing bulb */
   @keyframes flicker {
@@ -143,6 +147,28 @@
   @keyframes scare {
     0% { opacity: 1; }
     100% { opacity: 0; }
+  }
+
+  /* Whack-a-Bot: a head pops up out of its hole, and gets squashed when whacked */
+  @keyframes pop-up {
+    from { transform: translateY(70%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes squash {
+    from { transform: scale(1, 1); }
+    to { transform: scale(1.25, 0.35) translateY(60%); }
+  }
+
+  /* Jukebox: the neon tubes slowly cycle through colors */
+  @keyframes neon-cycle {
+    from { filter: hue-rotate(0deg); }
+    to { filter: hue-rotate(360deg); }
+  }
+
+  /* Jukebox: one bar of the pixel equalizer */
+  @keyframes equalizer {
+    from { transform: scaleY(0.25); }
+    to { transform: scaleY(1); }
   }
 
   /* Party Run ending: hidden, a short flash after the delay, hidden again */
