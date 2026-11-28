@@ -10,9 +10,6 @@ export const BUTTON_SPOTLIGHT = `${BASE} border-spotlight text-spotlight hover:b
 /** Green outline (monitor style). */
 export const BUTTON_MONITOR = `${BASE} border-monitor text-monitor hover:bg-monitor hover:text-stage-950 focus-visible:ring-monitor`
 
-/** Filled yellow (the most important call to action). */
-export const BUTTON_SOLID = `${BASE} border-spotlight bg-spotlight text-stage-950 hover:brightness-110 focus-visible:ring-spotlight`
-
 /** Quiet grey outline (secondary actions: "Cancel", "Decline"...). */
 export const BUTTON_QUIET = `${BASE} border-stage-600 text-stone-300 hover:border-stone-400 hover:text-stone-100 focus-visible:ring-monitor`
 

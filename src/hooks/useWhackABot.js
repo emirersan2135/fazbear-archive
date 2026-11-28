@@ -24,6 +24,7 @@ export const upTimeMs = (progress) => 1300 - 650 * progress
 /** Combo bonus: +5 per hit after the 2nd in a row, at most +25. */
 export const comboBonus = (combo) => Math.min(25, Math.max(0, combo - 2) * 5)
 
+/** A new 45 s round on the intro screen, with all holes empty. */
 export function createRound(characterCount) {
   return {
     phase: 'intro', // intro | playing | over
@@ -108,6 +109,7 @@ function whack(state, holeIndex) {
   }
 }
 
+/** All Whack-a-Bot rules: one pure function, randomness comes in through the actions. */
 export function whackReducer(state, action) {
   switch (action.type) {
     case 'tick':

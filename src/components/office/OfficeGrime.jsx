@@ -4,12 +4,12 @@
 // no pointer events), drawn with gradients and one SVG.
 import Cobweb from './Cobweb.jsx'
 
-// Water stains: a soft brown ring plus a darker middle (percent of the scene).
+// Water stains on the ceiling corners: a soft brown ring plus a darker middle
+// (percent of the scene). None in the middle of the room, where they looked
+// like leftover shapes behind the desk.
 const STAINS = [
   { x: 8, y: 2, w: 14, h: 12 },
-  { x: 33, y: 40, w: 9, h: 10 },
   { x: 77, y: 4, w: 11, h: 14 },
-  { x: 62, y: 44, w: 8, h: 9 },
 ]
 // Dirt streaks running down from the ceiling.
 const STREAKS = [

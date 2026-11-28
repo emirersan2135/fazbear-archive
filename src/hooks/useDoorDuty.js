@@ -26,6 +26,7 @@ const visitGapMs = (hour) => Math.max(3500, 8000 - hour * 900)
 /** "12 AM", "1 AM" ... "6 AM" */
 export const formatHour = (hour) => `${hour === 0 ? 12 : hour} AM`
 
+/** A fresh night at 12 AM with full power, open doors and no visitors. */
 export function createNight(castNames) {
   return {
     castNames, // display names of the possible visitors
@@ -126,6 +127,7 @@ function tick(state, { dt, random }) {
   return next
 }
 
+/** All Door Duty rules: one pure function, randomness comes in through the actions. */
 export function doorDutyReducer(state, action) {
   switch (action.type) {
     case 'restart':

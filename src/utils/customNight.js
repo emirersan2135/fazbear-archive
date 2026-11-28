@@ -41,4 +41,5 @@ export function hourLabel(opportunity) {
 // The best result is stored as one number so it fits the shared best-score
 // storage: nights survived first, then the total AI (0-80) as a tie-breaker.
 export const encodeResult = (nights, totalAi) => nights * 100 + totalAi
+/** The opposite of encodeResult: 304 -> { nights: 3, totalAi: 4 }. */
 export const decodeResult = (score) => ({ nights: Math.floor(score / 100), totalAi: score % 100 })

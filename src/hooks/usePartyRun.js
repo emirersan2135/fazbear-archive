@@ -54,6 +54,7 @@ function loadLevel(levelIndex, { score, lives }) {
   }
 }
 
+/** A new run: level 1, full lives, waiting on the intro screen. */
 export function createRun() {
   return { ...loadLevel(0, { score: 0, lives: START_LIVES }), phase: 'intro', message: 'Press Enter or Start.' }
 }
@@ -188,6 +189,7 @@ function tick(state, dt, random) {
   return next.deliveries >= next.level.goal ? finishLevel(next) : next
 }
 
+/** All Party Run rules: one pure function, randomness comes in through the actions. */
 export function partyRunReducer(state, action) {
   switch (action.type) {
     case 'tick':

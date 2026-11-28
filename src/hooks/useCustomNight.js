@@ -21,6 +21,7 @@ import {
 
 const LOG_SIZE = 40
 
+/** The starting state: the setup screen, no night played yet. */
 export function createSetup() {
   return {
     phase: 'setup', // setup | night | defend | nightDone | over | won
@@ -115,6 +116,7 @@ function defend(state, roll) {
   return next.opportunity >= OPPORTUNITIES_PER_NIGHT ? finishNight(next) : next
 }
 
+/** All Custom Night rules: one pure function, randomness comes in through the actions. */
 export function customNightReducer(state, action) {
   switch (action.type) {
     case 'start':

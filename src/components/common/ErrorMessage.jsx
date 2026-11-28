@@ -1,4 +1,4 @@
-// Error state for a failed request: red REC icon, title, friendly message and
+// Error state for a failed request: a crossed-out camera, title, friendly message and
 // a Retry button. Used by AsyncContent and the detail pages.
 
 /**
@@ -14,10 +14,13 @@ function ErrorMessage({ message = 'Something went wrong.', onRetry, title = 'Cam
       role="alert"
       className="mx-auto flex max-w-lg flex-col items-center gap-3 rounded border border-alarm/40 bg-stage-900 px-6 py-8 text-center"
     >
-      {/* REC-style icon */}
-      <span aria-hidden="true" className="grid size-12 place-items-center rounded-full border-2 border-alarm">
-        <span className="size-4 animate-blink rounded-full bg-alarm" />
-      </span>
+      {/* Crossed-out security camera ("camera offline") */}
+      <svg aria-hidden="true" viewBox="0 0 48 48" className="size-14 text-alarm" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round">
+        <rect x="6" y="15" width="25" height="18" rx="2" />
+        <path d="M31 21l11-6v18l-11-6z" />
+        <circle cx="12" cy="21" r="1.5" fill="currentColor" stroke="none" />
+        <path d="M5 43L43 5" strokeLinecap="round" />
+      </svg>
       <h2 className="font-display text-3xl leading-none text-alarm">{title}</h2>
       <p className="text-stone-300">{message}</p>
       {onRetry && (

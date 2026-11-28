@@ -79,6 +79,7 @@ export function formatCamLabel(id) {
   return `CAM ${String(toId(id)).padStart(2, '0')}`
 }
 
+/** A raw API character -> a safe object (missing fields become "Unknown" / []). */
 export function normalizeCharacter(raw = {}) {
   const data = raw ?? {}
   const name = toText(data.name)
@@ -95,6 +96,7 @@ export function normalizeCharacter(raw = {}) {
   }
 }
 
+/** A raw API location -> a safe object. */
 export function normalizeLocation(raw = {}) {
   const data = raw ?? {}
   return {
@@ -106,6 +108,7 @@ export function normalizeLocation(raw = {}) {
   }
 }
 
+/** A raw API book -> a safe object. */
 export function normalizeBook(raw = {}) {
   const data = raw ?? {}
   return {
@@ -118,6 +121,7 @@ export function normalizeBook(raw = {}) {
   }
 }
 
+/** A raw API quote -> a safe object. */
 export function normalizeQuote(raw = {}) {
   const data = raw ?? {}
   return {

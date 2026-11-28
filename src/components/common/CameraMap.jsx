@@ -31,7 +31,7 @@ const byCameraId = (a, b) => a.id.localeCompare(b.id, undefined, { numeric: true
  *   cameras: Array<{ id: string, label: string, feedName: string, to: string,
  *                    mapPosition: { x: number, y: number }, badge?: number }>,
  *   activeId?: string,
- *   rooms?: Array<{ x: number, y: number, w: number, h: number }>,
+ *   rooms?: Array<{ x: number, y: number, w: number, h: number, label?: string }>, // label: printed inside the room
  *   lines?: Array<{ x1: number, y1: number, x2: number, y2: number }>,
  *   office?: { x: number, y: number, label?: string, to?: string } | null, // with `to`: a link
  *   title?: string,          // shown when no camera is active or hovered
@@ -110,6 +110,21 @@ function CameraMap({
             />
           ))}
         </svg>
+
+        {/* Names of the rooms that have no camera button (HTML text, so it is not
+            stretched like the SVG). */}
+        {rooms
+          .filter((room) => room.label)
+          .map((room) => (
+            <span
+              key={room.label}
+              aria-hidden="true"
+              className="pointer-events-none absolute grid place-items-center text-center font-display text-xs leading-none tracking-wider text-stone-500 sm:text-base"
+              style={{ left: `${room.x}%`, top: `${room.y}%`, width: `${room.w}%`, height: `${room.h}%` }}
+            >
+              {room.label}
+            </span>
+          ))}
 
         {/* The player's office. With office.to it is a link (the home page is the office). */}
         {office &&

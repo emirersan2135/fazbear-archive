@@ -7,6 +7,7 @@ const SoundContext = createContext(null)
 
 const validateSetting = (value) => (typeof value === 'boolean' ? value : undefined)
 
+/** Provides { soundOn, toggleSound } to the whole app (see main.jsx). */
 export function SoundProvider({ children }) {
   const [soundOn, setSoundOn] = useLocalStorage('fazbear-sound:v1', true, validateSetting)
   const toggleSound = useCallback(() => setSoundOn((on) => !on), [setSoundOn])

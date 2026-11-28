@@ -127,7 +127,7 @@ function Navbar() {
           aria-label="Fazbear Archive, home"
           className="flex shrink-0 items-center gap-2 rounded focus-visible:ring-2 focus-visible:ring-spotlight focus-visible:outline-none"
         >
-          <img src="/favicon.svg" alt="" width="36" height="36" className="size-9" />
+          <img src="/logo.svg" alt="" width="36" height="36" className="size-9" />
           {/* Text hidden on the narrowest phones (room for the sound and menu buttons)
               and on medium screens, where the camera row needs the room */}
           <span className="hidden font-display text-2xl leading-none text-spotlight min-[400px]:inline sm:text-3xl md:hidden lg:inline">

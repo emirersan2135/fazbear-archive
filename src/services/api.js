@@ -157,11 +157,9 @@ async function fetchFromBase(baseUrl, path, outerSignal) {
 let preferredBaseIndex = 0
 
 // The single entry point used by all endpoint functions below.
-async function request(path, { signal, useCache = true } = {}) {
-  if (useCache) {
-    const cached = readCache(path)
-    if (cached !== undefined) return cached
-  }
+async function request(path, { signal } = {}) {
+  const cached = readCache(path)
+  if (cached !== undefined) return cached
 
   let lastError = null
 
@@ -170,7 +168,7 @@ async function request(path, { signal, useCache = true } = {}) {
     try {
       const data = await fetchFromBase(API_BASES[index], path, signal)
       preferredBaseIndex = index
-      if (useCache) writeCache(path, data)
+      writeCache(path, data)
       return data
     } catch (error) {
       // The component was closed (e.g. StrictMode's first effect run): this is
@@ -242,70 +240,29 @@ function toValidId(id) {
 /* Characters                                                          */
 /* ------------------------------------------------------------------ */
 
-// One page of characters, optionally filtered. Used for "load more" lists.
-export async function getCharacters({ type, animal, limit = 24, offset = 0 } = {}, { signal } = {}) {
-  const data = await request(`/characters${buildQuery({ type, animal, limit, offset })}`, { signal })
-  const list = Array.isArray(data?.characters) ? data.characters : []
-  return {
-    items: list.map(normalizeCharacter),
-    total: Number.isFinite(data?.total) ? data.total : list.length,
-  }
-}
-
+/** Every character, normalized (cached after the first load). */
 export async function getAllCharacters({ signal } = {}) {
   const list = await fetchAllPages('/characters', 'characters', {}, { signal })
   return list.map(normalizeCharacter)
 }
 
+/** One character by id; throws NotFoundError for unknown or invalid ids. */
 export async function getCharacter(id, { signal } = {}) {
   const data = await request(`/characters/${toValidId(id)}`, { signal })
   return normalizeCharacter(data)
-}
-
-// Random results must stay random, so they are never cached.
-export async function getRandomCharacter({ signal } = {}) {
-  const data = await request('/characters/random', { signal, useCache: false })
-  return normalizeCharacter(data)
-}
-
-export async function searchCharacters(query, { signal } = {}) {
-  const q = String(query ?? '').trim()
-  if (!q) return []
-  const data = await request(`/search${buildQuery({ q })}`, { signal })
-  return Array.isArray(data?.characters) ? data.characters.map(normalizeCharacter) : []
-}
-
-// Filter options. Both endpoints return { total, <key>: [{ name, slug, count }] }.
-function normalizeFilterOptions(list) {
-  if (!Array.isArray(list)) return []
-  return list
-    .filter((item) => item && item.name)
-    .map((item) => ({
-      name: String(item.name),
-      slug: String(item.slug ?? item.name).toLowerCase(),
-      count: Number.isFinite(item.count) ? item.count : 0,
-    }))
-}
-
-export async function getTypes({ signal } = {}) {
-  const data = await request('/types', { signal })
-  return normalizeFilterOptions(data?.types)
-}
-
-export async function getAnimals({ signal } = {}) {
-  const data = await request('/animals', { signal })
-  return normalizeFilterOptions(data?.animals)
 }
 
 /* ------------------------------------------------------------------ */
 /* Locations                                                           */
 /* ------------------------------------------------------------------ */
 
+/** Every location, normalized. */
 export async function getAllLocations({ signal } = {}) {
   const list = await fetchAllPages('/locations', 'locations', {}, { signal })
   return list.map(normalizeLocation)
 }
 
+/** One location by id; throws NotFoundError for unknown or invalid ids. */
 export async function getLocation(id, { signal } = {}) {
   const data = await request(`/locations/${toValidId(id)}`, { signal })
   return normalizeLocation(data)
@@ -315,11 +272,13 @@ export async function getLocation(id, { signal } = {}) {
 /* Books                                                               */
 /* ------------------------------------------------------------------ */
 
+/** Every book, normalized. */
 export async function getAllBooks({ signal } = {}) {
   const list = await fetchAllPages('/books', 'books', {}, { signal })
   return list.map(normalizeBook)
 }
 
+/** One book by id; throws NotFoundError for unknown or invalid ids. */
 export async function getBook(id, { signal } = {}) {
   const data = await request(`/books/${toValidId(id)}`, { signal })
   return normalizeBook(data)
@@ -329,14 +288,10 @@ export async function getBook(id, { signal } = {}) {
 /* Quotes                                                              */
 /* ------------------------------------------------------------------ */
 
+/** Every quote, normalized (used for Phone Guy and the cassette badges). */
 export async function getAllQuotes({ signal } = {}) {
   const list = await fetchAllPages('/quotes', 'quotes', {}, { signal })
   return list.map(normalizeQuote)
-}
-
-export async function getRandomQuote({ signal } = {}) {
-  const data = await request('/quotes/random', { signal, useCache: false })
-  return normalizeQuote(data)
 }
 
 // Quotes said by one character (e.g. on a character detail page).
@@ -349,26 +304,6 @@ export async function getQuotesBy(names, { signal } = {}) {
   if (keys.size === 0) return []
   const quotes = await getAllQuotes({ signal })
   return quotes.filter((quote) => keys.has(quote.said.toLowerCase()))
-}
-
-/* ------------------------------------------------------------------ */
-/* Stats                                                               */
-/* ------------------------------------------------------------------ */
-
-// Archive totals for the home page. limit=1 keeps each response tiny because we only
-// need the "total" field. The four requests run in parallel.
-export async function getArchiveStats({ signal } = {}) {
-  const readTotal = async (path) => {
-    const data = await request(`${path}?limit=1`, { signal })
-    return Number.isFinite(data?.total) ? data.total : 0
-  }
-  const [characters, locations, books, quotes] = await Promise.all([
-    readTotal('/characters'),
-    readTotal('/locations'),
-    readTotal('/books'),
-    readTotal('/quotes'),
-  ])
-  return { characters, locations, books, quotes }
 }
 
 /* ------------------------------------------------------------------ */

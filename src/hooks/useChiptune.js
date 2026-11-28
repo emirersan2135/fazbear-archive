@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSound } from '../context/SoundContext.jsx'
 import { startTune } from '../utils/sound.js'
 
+/** @returns {{ playing: string | null, play: (tuneId: string) => void, stop: () => void, soundOn: boolean }} */
 export function useChiptune() {
   const { soundOn } = useSound()
   const [playing, setPlaying] = useState(null)

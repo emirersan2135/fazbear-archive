@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 
 const isVisible = () => typeof document === 'undefined' || document.visibilityState !== 'hidden'
 
+/** @returns {boolean} true while the tab is visible */
 export function usePageVisible() {
   const [visible, setVisible] = useState(isVisible)
 

@@ -62,7 +62,7 @@ const findByName = (characters, name) => characters.find((character) => characte
 const countOf = (request) => ({ value: request.data?.length, loading: request.loading, error: request.error })
 
 function HomePage() {
-  useDocumentTitle('Home')
+  useDocumentTitle() // the full site title
   const { count: favoritesCount } = useFavorites()
   const { openMap } = useCameraMap()
 

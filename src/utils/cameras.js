@@ -25,14 +25,15 @@ export const CAMERAS = [
  * to the office at the bottom. All numbers are percentages of the map box.
  */
 
-// Rooms drawn as thin outlined rectangles.
+// Rooms drawn as thin outlined rectangles. Rooms without a camera button get a
+// `label` printed inside them, so no room on the map is an empty box.
 export const MAP_ROOMS = [
-  { name: 'Show Stage', x: 34, y: 3, w: 32, h: 13 },
-  { name: 'Dining Area', x: 22, y: 20, w: 56, h: 34 },
+  { name: 'Show Stage', label: 'SHOW STAGE', x: 34, y: 3, w: 32, h: 13 },
+  { name: 'Dining Area', label: 'DINING AREA', x: 22, y: 20, w: 56, h: 34 },
   { name: 'Parts & Service', x: 3, y: 20, w: 16, h: 16 },
   { name: 'Prize Corner', x: 81, y: 20, w: 16, h: 14 },
   { name: 'Supply Closet', x: 3, y: 59, w: 16, h: 14 },
-  { name: 'Kitchen', x: 81, y: 59, w: 16, h: 14 },
+  { name: 'Kitchen', label: 'KITCHEN', x: 81, y: 59, w: 16, h: 14 },
   { name: 'West Hall', x: 29, y: 58, w: 9, h: 28 },
   { name: 'East Hall', x: 62, y: 58, w: 9, h: 28 },
   { name: 'Office', x: 41, y: 78, w: 18, h: 14 },
