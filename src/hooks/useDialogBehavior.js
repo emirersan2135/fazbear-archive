@@ -1,7 +1,7 @@
 // useDialogBehavior: everything a modal layer needs, shared by Modal (office
 // dialogs) and GameScreen (full-screen arcade games):
 // - remembers the element that opened it and gives focus back on close
-// - moves focus into the panel (again whenever `focusKey` changes)
+// - moves focus into the panel (again whenever `focusKey` changes; [data-autofocus] first)
 // - locks page scrolling while it is open
 // - handleKeyDown: Escape closes, Tab/Shift+Tab stay inside (focus trap)
 // The component calling it is mounted while open and unmounted on close.
@@ -39,10 +39,11 @@ export function useDialogBehavior(panelRef, { onClose, focusKey = '' }) {
   }, [opener])
 
   // Move focus into the panel: on open, and again when its content changes.
+  // An element marked data-autofocus wins (e.g. a game's Start button), otherwise the first focusable one.
   useEffect(() => {
     const panel = panelRef.current
     if (!panel) return
-    const first = panel.querySelector(FOCUSABLE)
+    const first = panel.querySelector('[data-autofocus]') ?? panel.querySelector(FOCUSABLE)
     ;(first ?? panel).focus({ preventScroll: true })
   }, [panelRef, focusKey])
 

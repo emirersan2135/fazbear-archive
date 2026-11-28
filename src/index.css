@@ -46,6 +46,7 @@
   --animate-scare: scare 0.45s steps(1, end) both;
   --animate-coin-drop: coin-drop 0.6s ease-in both;
   --animate-blink-fast: blink 0.4s steps(1, end) infinite;
+  --animate-flash-once: flash-once 0.9s steps(1, end) 1.2s both;
 
   /* Mostly steady light with a few short dips, like a failing bulb */
   @keyframes flicker {
@@ -142,6 +143,12 @@
   @keyframes scare {
     0% { opacity: 1; }
     100% { opacity: 0; }
+  }
+
+  /* Party Run ending: hidden, a short flash after the delay, hidden again */
+  @keyframes flash-once {
+    0%, 15%, 30%, 100% { opacity: 0; }
+    10%, 20%, 35%, 70% { opacity: 1; }
   }
 
   /* Arcade: a coin falls into the cabinet's slot */

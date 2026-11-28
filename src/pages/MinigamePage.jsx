@@ -1,6 +1,6 @@
 // /minigame: the Fazbear Arcade. An 8-bit room with one cabinet per game;
 // clicking a cabinet drops a coin and opens the game full screen.
-// ?game=dark | doors (later: whack | custom) opens that game directly.
+// ?game=partyrun | doors (later: whack | custom) opens that game directly.
 // The Main Cast (API) is loaded once here and passed to the room and the games.
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { getAllCharacters } from '../services/api.js'
@@ -15,11 +15,11 @@ import PageHeader from '../components/common/PageHeader.jsx'
 import AsyncContent from '../components/common/AsyncContent.jsx'
 import ArcadeRoom from '../components/minigame/ArcadeRoom.jsx'
 import GameScreen from '../components/minigame/GameScreen.jsx'
-import WhosInTheDark from '../components/minigame/WhosInTheDark.jsx'
+import PartyRun from '../components/minigame/PartyRun.jsx'
 import DoorDuty from '../components/minigame/DoorDuty.jsx'
 
 const COIN_DROP_MS = 600
-const GAME_COMPONENTS = { dark: WhosInTheDark, doors: DoorDuty }
+const GAME_COMPONENTS = { partyrun: PartyRun, doors: DoorDuty }
 
 /** Shown while the Main Cast loads: a dark room with a blinking line. */
 function ArcadeLoading() {

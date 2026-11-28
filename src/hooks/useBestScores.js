@@ -10,25 +10,25 @@ const bestKey = (game) => `fazbear-minigame-${game}-best:v1`
 const validateScore = (value) => (Number.isInteger(value) && value >= 0 ? value : undefined)
 
 /**
- * @returns {{ scores: Record<'dark' | 'doors' | 'whack' | 'custom', number>, submit: (game: string, score: number) => void }}
+ * @returns {{ scores: Record<'partyrun' | 'doors' | 'whack' | 'custom', number>, submit: (game: string, score: number) => void }}
  */
 export function useBestScores() {
   // Four explicit calls (hooks must not be called in a loop).
-  const [dark, setDark] = useLocalStorage(bestKey('dark'), 0, validateScore)
+  const [partyrun, setPartyrun] = useLocalStorage(bestKey('partyrun'), 0, validateScore)
   const [doors, setDoors] = useLocalStorage(bestKey('doors'), 0, validateScore)
   const [whack, setWhack] = useLocalStorage(bestKey('whack'), 0, validateScore)
   const [custom, setCustom] = useLocalStorage(bestKey('custom'), 0, validateScore)
 
-  const scores = useMemo(() => ({ dark, doors, whack, custom }), [dark, doors, whack, custom])
+  const scores = useMemo(() => ({ partyrun, doors, whack, custom }), [partyrun, doors, whack, custom])
 
   // Keeps the higher of the old best and the new score.
   const submit = useCallback(
     (game, score) => {
-      const setters = { dark: setDark, doors: setDoors, whack: setWhack, custom: setCustom }
+      const setters = { partyrun: setPartyrun, doors: setDoors, whack: setWhack, custom: setCustom }
       const value = Math.max(0, Math.floor(score))
       setters[game]?.((previous) => Math.max(previous, value))
     },
-    [setDark, setDoors, setWhack, setCustom],
+    [setPartyrun, setDoors, setWhack, setCustom],
   )
 
   return { scores, submit }

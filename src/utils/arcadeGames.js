@@ -2,17 +2,20 @@
 // `id` is also the ?game= value and part of the best-score key.
 // `attract` is the Main Cast character shown on the cabinet's screen (its API image).
 // The color classes are written out in full so Tailwind can find them.
+// The first cabinet used to be a silhouette quiz ("Who's in the Dark?"); it was
+// replaced by Party Run because some API images are opaque rectangles, so their
+// silhouette became a plain black box.
 export const ARCADE_GAMES = [
   {
-    id: 'dark',
-    title: "WHO'S IN THE DARK?",
-    name: "Who's in the Dark?",
-    attract: 'Golden Freddy',
+    id: 'partyrun',
+    title: 'PARTY RUN',
+    name: 'Party Run',
+    attract: 'Freddy Fazbear',
     color: {
-      stripe: 'bg-violet-500',
-      marquee: 'bg-violet-700',
-      glow: 'group-hover:shadow-[0_0_2.5cqw_rgb(167_139_250)] group-focus-visible:shadow-[0_0_2.5cqw_rgb(167_139_250)]',
-      pool: 'bg-[radial-gradient(ellipse_at_center,rgb(167_139_250/0.28),transparent_70%)]',
+      stripe: 'bg-amber-500',
+      marquee: 'bg-amber-700',
+      glow: 'group-hover:shadow-[0_0_2.5cqw_rgb(251_191_36)] group-focus-visible:shadow-[0_0_2.5cqw_rgb(251_191_36)]',
+      pool: 'bg-[radial-gradient(ellipse_at_center,rgb(251_191_36/0.25),transparent_70%)]',
     },
     available: true,
   },

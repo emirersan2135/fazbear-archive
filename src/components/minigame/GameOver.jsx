@@ -9,6 +9,7 @@ import PixelBanner from './PixelBanner.jsx'
 /**
  * @param {{
  *   won: boolean,
+ *   wonText?: string,      // the banner when won (default "6 AM – YOU SURVIVED!")
  *   reason?: string,       // e.g. "POWER OUT" (shown above GAME OVER)
  *   score: number,
  *   best: number,          // best score before this game
@@ -17,13 +18,13 @@ import PixelBanner from './PixelBanner.jsx'
  *   children?: import('react').ReactNode, // extra details (e.g. lives and power left)
  * }} props
  */
-function GameOver({ won, reason, score, best, onPlayAgain, onExit, children }) {
+function GameOver({ won, wonText = '6 AM – YOU SURVIVED!', reason, score, best, onPlayAgain, onExit, children }) {
   const newBest = score > best
 
   return (
     <div className="flex flex-col items-center gap-5 py-6 text-center">
       {won ? (
-        <PixelBanner text="6 AM – YOU SURVIVED!" tone="good" />
+        <PixelBanner text={wonText} tone="good" />
       ) : (
         <>
           {reason && <p className="font-pixel text-xs text-alarm sm:text-sm">{reason}</p>}

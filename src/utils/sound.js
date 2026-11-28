@@ -73,12 +73,17 @@ const EFFECTS = {
   wrong: { wave: 'square', steps: [[220, 0.14], [165, 0.24]] },
   chime: { wave: 'triangle', steps: [[1047, 0.25], [1319, 0.25], [1568, 0.5]] },
   gameOver: { wave: 'square', steps: [[392, 0.18], [330, 0.18], [262, 0.18], [196, 0.4]] },
+  // Party Run
+  pickup: { wave: 'square', steps: [[660, 0.05], [880, 0.08]] },
+  deliver: { wave: 'triangle', steps: [[784, 0.09], [988, 0.09], [1319, 0.22]] },
+  hit: { wave: 'square', steps: [[180, 0.08], [0, 0.03], [140, 0.18]] },
+  levelComplete: { wave: 'square', steps: [[523, 0.1], [659, 0.1], [784, 0.1], [0, 0.05], [784, 0.1], [1047, 0.35]] },
   footsteps: { wave: 'triangle', steps: [[90, 0.06], [0, 0.22], [80, 0.06], [0, 0.22], [90, 0.06]], volume: 0.12 },
 }
 
 /**
  * Plays one short 8-bit sound effect (coin, start, correct, wrong, chime,
- * gameOver, footsteps). The caller checks the global sound setting
+ * gameOver, footsteps, pickup, deliver, hit, levelComplete). The caller checks the global sound setting
  * (useSoundEffects does that).
  *
  * @param {keyof typeof EFFECTS} name
