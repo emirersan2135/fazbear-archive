@@ -2,8 +2,28 @@
 // pure reducer. The scene component dispatches actions and schedules the
 // timers; this file has no React and no side effects, so it is easy to follow.
 
-// Who stands in which doorway (decided by the author): Foxy left, Chica right.
-export const DOORWAY_CHARACTER = { left: 'foxy', right: 'chica' }
+// Who waits in which doorway (decided by the author), like in FNaF 1:
+// Bonnie and Foxy at the left door (west hall), Freddy and Chica at the right
+// door (east hall). "back" = higher, smaller, peeking from behind the frame;
+// "front" = lower and closer. After a door opens they return in this order.
+export const DOORWAYS = {
+  left: [
+    { name: 'bonnie', slot: 'back' },
+    { name: 'foxy', slot: 'front' },
+  ],
+  right: [
+    { name: 'freddy', slot: 'back' },
+    { name: 'chica', slot: 'front' },
+  ],
+}
+
+/** 'left' or 'right' for a character name. */
+export function getDoorwayOf(name) {
+  return Object.keys(DOORWAYS).find((side) => DOORWAYS[side].some((entry) => entry.name === name))
+}
+
+// ["Bonnie", "Foxy"] -> "Bonnie and Foxy"
+const joinNames = (names) => names.join(' and ')
 
 // Eye positions measured on the API portraits (percent of the 3:4 image box),
 // used for the glowing eyes in the dark. Foxy has one eye under his patch.
@@ -40,38 +60,52 @@ export function getUsage(state) {
   return 1 + Number(doors.left) + Number(doors.right) + Number(lights.left) + Number(lights.right)
 }
 
+// The characters of a doorway that are standing there right now, as display names.
+function presentAt(state, side) {
+  return DOORWAYS[side].filter(({ name }) => !state.away[name]).map(({ name }) => DISPLAY[name])
+}
+
 function toggleDoor(state, side) {
   const closing = !state.doors[side]
-  const name = DOORWAY_CHARACTER[side]
   const doors = { ...state.doors, [side]: closing }
   if (!closing) return { ...state, doors, caption: `The ${side} door opens.` }
-  // Closing the door sends the animatronic in that doorway away.
-  const wasThere = !state.away[name]
+  // Closing the door sends everyone in that doorway away.
+  const leaving = presentAt(state, side)
+  const away = { ...state.away }
+  DOORWAYS[side].forEach(({ name }) => {
+    away[name] = true
+  })
+  const verb = leaving.length === 1 ? 'leaves' : 'leave'
   return {
     ...state,
     doors,
-    away: { ...state.away, [name]: true },
-    caption: wasThere ? `The ${side} door slams shut. ${DISPLAY[name]} leaves.` : `The ${side} door slams shut.`,
+    away,
+    caption: leaving.length
+      ? `The ${side} door slams shut. ${joinNames(leaving)} ${verb}.`
+      : `The ${side} door slams shut.`,
   }
 }
 
 function toggleLight(state, side) {
   const on = !state.lights[side]
-  const name = DOORWAY_CHARACTER[side]
   let caption = `The ${side} light turns off.`
   if (on && state.doors[side]) caption = `The ${side} door is closed.`
-  else if (on) caption = state.away[name] ? `The ${side} hall is empty.` : `${DISPLAY[name]} is in the ${side} doorway!`
+  else if (on) {
+    const present = presentAt(state, side)
+    if (present.length === 0) caption = `The ${side} hall is empty.`
+    else caption = `${joinNames(present)} ${present.length === 1 ? 'is' : 'are'} at the ${side} door.`
+  }
   return { ...state, lights: { ...state.lights, [side]: on }, caption }
 }
 
 function returnCharacter(state, name) {
-  const side = Object.keys(DOORWAY_CHARACTER).find((key) => DOORWAY_CHARACTER[key] === name)
-  // A closed door keeps a doorway animatronic out.
-  if (side && state.doors[side]) return state
+  const side = getDoorwayOf(name)
+  // A closed door keeps the animatronics out.
+  if (!side || state.doors[side] || !state.away[name]) return state
   return {
     ...state,
     away: { ...state.away, [name]: false },
-    caption: side ? `Something moves in the ${side} doorway…` : state.caption,
+    caption: `Something moves in the ${side} doorway…`,
   }
 }
 
@@ -88,7 +122,7 @@ export function officeReducer(state, action) {
     case 'returnCharacter':
       return returnCharacter(state, action.name)
     case 'poke':
-      // Freddy or Bonnie: the lamp flickers and they step back into the dark.
+      // A clicked animatronic: the lamp flickers and it steps back into the dark.
       return {
         ...state,
         away: { ...state.away, [action.name]: true },

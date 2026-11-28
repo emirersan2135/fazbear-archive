@@ -17,7 +17,6 @@ const OUTLINE =
  *   box: { x: number, y: number, w: number, h?: number }, // percent of the parent
  *   rotate?: string,        // Tailwind rotate class, e.g. "-rotate-3"
  *   tooltipBelow?: boolean,
- *   layer?: string,         // z-index classes; Freddy and Bonnie stand lower, behind the desk
  *   outlined?: boolean,     // false for the animatronics (AnimatronicBust lights them instead)
  *   inactive?: boolean,     // e.g. the animatronic has left: no click, skipped by Tab
  *   children: import('react').ReactNode,
@@ -30,7 +29,6 @@ function OfficeObject({
   box,
   rotate = '',
   tooltipBelow = false,
-  layer = 'z-35 hover:z-38 focus-visible:z-38',
   outlined = true,
   inactive = false,
   children,
@@ -45,7 +43,7 @@ function OfficeObject({
       tabIndex={inactive ? -1 : 0}
       // Inline style only for the data-driven position and size.
       style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.w}%`, height: box.h ? `${box.h}%` : undefined }}
-      className={`group absolute ${layer} ${rotate} ${outlined ? OUTLINE : 'focus-visible:outline-none'} cursor-pointer rounded-sm transition-[filter,transform,outline-color] ${
+      className={`group absolute z-35 hover:z-38 focus-visible:z-38 ${rotate} ${outlined ? OUTLINE : 'focus-visible:outline-none'} cursor-pointer rounded-sm transition-[filter,transform,outline-color] ${
         inactive ? 'pointer-events-none' : ''
       }`}
     >

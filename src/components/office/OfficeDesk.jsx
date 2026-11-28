@@ -1,8 +1,7 @@
 // The desk in front of the guard: CRT monitors with tangled cables, the
 // spinning desk fan, soda cups (one tipped over), crumpled papers, the pink
 // contract, the phone and the employee handbook. The contract, phone, a
-// monitor and the handbook are buttons. Everything here is drawn IN FRONT of
-// Freddy and Bonnie (z-15): they stand behind the desk.
+// monitor and the handbook are buttons.
 import OfficeObject from './OfficeObject.jsx'
 
 /** Old CRT monitor: a boxy screen with a green glow (and static when it is "on"). */
@@ -83,9 +82,9 @@ function OfficeDesk({ onOpenContract, onOpenPhone, onOpenMonitor, onOpenHandbook
       {/* The desk top (a trapezoid seen from the chair) */}
       <div
         aria-hidden="true"
-        className="absolute top-[72%] left-[16%] z-16 h-[28%] w-[68%] bg-[linear-gradient(180deg,#4a3b2e,#2e241b_40%,#1a140f)] [clip-path:polygon(5%_0,95%_0,100%_100%,0_100%)]"
+        className="absolute top-[72%] left-[16%] z-10 h-[28%] w-[68%] bg-[linear-gradient(180deg,#4a3b2e,#2e241b_40%,#1a140f)] [clip-path:polygon(5%_0,95%_0,100%_100%,0_100%)]"
       />
-      <div aria-hidden="true" className="absolute top-[72%] left-[19.4%] z-16 h-[0.6%] w-[61.2%] bg-[#6b543f]" />
+      <div aria-hidden="true" className="absolute top-[72%] left-[19.4%] z-10 h-[0.6%] w-[61.2%] bg-[#6b543f]" />
 
       {/* Decorative second monitor */}
       <div aria-hidden="true" className="absolute top-[58%] left-[56%] z-20 h-[20%] w-[10%]">
@@ -97,7 +96,7 @@ function OfficeDesk({ onOpenContract, onOpenPhone, onOpenMonitor, onOpenHandbook
         viewBox="0 0 160 90"
         preserveAspectRatio="none"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-17 size-full"
+        className="pointer-events-none absolute inset-0 z-15 size-full"
         fill="none"
         stroke="#0b0a09"
         strokeWidth="0.55"

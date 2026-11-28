@@ -16,7 +16,7 @@ import GlowingEyes from './GlowingEyes.jsx'
 // Edge fades (combined with mask-composite: intersect): the sides and the top
 // fade only in their outer strip, the bottom fades from the chest down.
 // Face, ears and hat stay fully inside the visible area.
-const SOFT_EDGES = 'mask-x-from-80% mask-t-from-92% mask-b-from-68%'
+const SOFT_EDGES = 'mask-x-from-80% mask-t-from-96% mask-b-from-68%'
 // Shown on hover (only on devices that can hover) and on keyboard focus.
 // 150 ms fade; the global reduced-motion rule makes it instant.
 const LIT_ONLY = 'opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100'

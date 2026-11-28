@@ -7,12 +7,14 @@
 // lights and read the newspaper clippings on the wall. Everything you learn
 // about the story happens in this room. That's why the home page IS the office:
 // the lore, the phone call and your contract are all things you find in it.
+// In FNaF 1, Bonnie and Foxy come from the west hall on the left and Chica and
+// Freddy from the east hall on the right, which is why they wait at those
+// doors here, two at each door.
 //
 // Sizes use container query units (cqw = 1% of the scene's width), so the
 // whole scene scales like one picture. All state lives in one useReducer.
 //
-// Layers (z-index): walls and grime (0-10), Freddy and Bonnie (15), the desk
-// in front of them (16-20) -> darkness: tint, lamp
+// Layers (z-index): walls, grime and desk (0-20) -> darkness: tint, lamp
 // light, vignette, power dips, film grain (25-30) -> everything clickable
 // (35, with a thin outline) -> power indicator (40).
 import { useEffect, useReducer, useRef } from 'react'
@@ -23,28 +25,16 @@ import DoorPanel from './DoorPanel.jsx'
 import OfficeWall from './OfficeWall.jsx'
 import OfficeDesk from './OfficeDesk.jsx'
 import OfficeGrime from './OfficeGrime.jsx'
-import OfficeObject from './OfficeObject.jsx'
-import AnimatronicBust from './AnimatronicBust.jsx'
-import { DOORWAY_CHARACTER, EYES, getUsage, initialOfficeState, officeReducer } from './officeState.js'
+import { DOORWAYS, EYES, getUsage, initialOfficeState, officeReducer } from './officeState.js'
 
 const POKE_RETURN_MS = 4500
 const FILE_DELAY_MS = 500 // the lamp flickers first, then the personnel file opens
 const DRAIN_EVERY_MS = 6000
-const randomReturnDelay = () => 6000 + Math.random() * 4000 // 6-10 s
+const FIRST_RETURN_MS = 6000 // after a door opens, the doorway stays empty this long
+const NEXT_RETURN_MS = 3000 // then the second animatronic follows
 // Usage bar colors like the game: green, green, yellow, red, red.
 const USAGE_COLORS = ['bg-monitor', 'bg-monitor', 'bg-spotlight', 'bg-alarm', 'bg-alarm']
 
-// Freddy and Bonnie stand in the middle of the room (author's placement),
-// behind the desk but with face and upper body above the monitor line:
-// Bonnie between the clippings (end x 30.5) and the fan (from x 41.5), above
-// the MAP monitor (from y 57); Freddy between the right monitor (ends x 66)
-// and the right door panel (from x 77.6), below HELP WANTED (ends y 24) and
-// above the phone (from y 72). Their boxes touch no clickable object.
-// A 3:4 portrait w% wide is w * 16/9 * 4/3 ≈ 2.37w% of the scene tall.
-const STANDING = [
-  { name: 'bonnie', box: { x: 30.6, y: 31, w: 10.8 } },
-  { name: 'freddy', box: { x: 66.2, y: 38, w: 11.2 } },
-]
 
 /**
  * @param {{
@@ -109,8 +99,13 @@ function OfficeScene({
   function toggleDoor(side) {
     const opening = state.doors[side]
     dispatch({ type: 'toggleDoor', side })
-    // After the door opens, the doorway stays empty for a while, then they come back.
-    if (opening) later(() => dispatch({ type: 'returnCharacter', name: DOORWAY_CHARACTER[side] }), randomReturnDelay())
+    // After the door opens, the doorway stays empty for a while, then they
+    // come back one after the other (a closed door cancels it in the reducer).
+    if (opening) {
+      DOORWAYS[side].forEach(({ name }, index) => {
+        later(() => dispatch({ type: 'returnCharacter', name }), FIRST_RETURN_MS + index * NEXT_RETURN_MS)
+      })
+    }
   }
 
   // Clicking an animatronic: the lamp flickers and it steps back into the
@@ -147,49 +142,22 @@ function OfficeScene({
           <OfficeGrime />
           <OfficeWall band={cast} onOpenClipping={onOpenClipping} onOpenHelpWanted={onOpenHelpWanted} />
 
-          {/* Freddy and Bonnie in the shadows: hover shines the flashlight, click opens their file */}
-          {STANDING.map(({ name, box }) => {
-            const character = cast[name]
-            if (!character) return null
-            const away = state.away[name]
-            return (
-              <OfficeObject
-                key={name}
-                label={character.displayName}
-                ariaLabel={`${character.displayName} is standing in the dark. Open the personnel file.`}
-                onClick={() => openCharacter(name)}
-                box={box}
-                outlined={false}
-                layer="z-15"
-                inactive={away}
-              >
-                <span
-                  className={`block ${
-                    away
-                      ? 'opacity-0 transition-opacity delay-300 duration-1000 motion-safe:scale-90 motion-safe:transition-[opacity,transform]'
-                      : 'opacity-100 transition-opacity duration-700'
-                  }`}
-                >
-                  <AnimatronicBust character={character} eyes={EYES[name]} eyesVisible={away} darkness="brightness-90" />
-                </span>
-              </OfficeObject>
-            )
-          })}
-
-          {[
-            ['left', cast.foxy, 'foxy'],
-            ['right', cast.chica, 'chica'],
-          ].map(([side, character, name]) => (
+          {/* Two animatronics wait at each door (see DOORWAYS in officeState.js) */}
+          {['left', 'right'].map((side) => (
             <OfficeDoorway
               key={side}
               side={side}
-              character={character}
-              eyes={EYES[name]}
-              present={!state.away[name]}
+              occupants={DOORWAYS[side].map(({ name, slot }) => ({
+                name,
+                slot,
+                character: cast[name],
+                eyes: EYES[name],
+                present: !state.away[name],
+              }))}
               lit={state.lights[side]}
               closed={state.doors[side]}
               reducedMotion={reducedMotion}
-              onOpenFile={() => openCharacter(name)}
+              onOpenFile={openCharacter}
             />
           ))}
           {['left', 'right'].map((side) => (
