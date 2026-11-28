@@ -15,6 +15,7 @@ import DetailNav from '../components/common/DetailNav.jsx'
 import DetailSkeleton from '../components/common/DetailSkeleton.jsx'
 import SignalLost from '../components/common/SignalLost.jsx'
 import ErrorMessage from '../components/common/ErrorMessage.jsx'
+import InlineError from '../components/common/InlineError.jsx'
 import FavoriteButton from '../components/common/FavoriteButton.jsx'
 import { BUTTON_QUIET } from '../components/common/buttonStyles.js'
 import SectionHeading from '../components/common/SectionHeading.jsx'
@@ -153,6 +154,9 @@ function CharacterDetailPage() {
       {/* Quotes can be stored under the API name or the display name */}
       <RecordedMessages names={[character.name, character.displayName]} />
 
+      {castRequest.error && (
+        <InlineError className="mt-12" message="Related animatronics could not be loaded." onRetry={castRequest.retry} />
+      )}
       <RelatedCharacters
         title="From the same game"
         characters={sameGame.slice(0, RELATED_LIMIT)}
@@ -186,18 +190,7 @@ function RecordedMessages({ names }) {
   if (loading) {
     content = <p className="text-stone-400">Loading messages…</p>
   } else if (error) {
-    content = (
-      <p className="text-stone-400">
-        Messages could not be loaded.{' '}
-        <button
-          type="button"
-          onClick={retry}
-          className="rounded text-monitor underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
-        >
-          Retry
-        </button>
-      </p>
-    )
+    content = <InlineError message="Messages could not be loaded." onRetry={retry} />
   } else if (data.length === 0) {
     content = <p className="text-stone-400">No recorded messages for this animatronic.</p>
   } else {

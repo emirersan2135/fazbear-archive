@@ -24,6 +24,7 @@ import DetailNav from '../components/common/DetailNav.jsx'
 import DetailSkeleton from '../components/common/DetailSkeleton.jsx'
 import SignalLost from '../components/common/SignalLost.jsx'
 import ErrorMessage from '../components/common/ErrorMessage.jsx'
+import InlineError from '../components/common/InlineError.jsx'
 import FavoriteButton from '../components/common/FavoriteButton.jsx'
 import SectionHeading from '../components/common/SectionHeading.jsx'
 import Tag from '../components/common/Tag.jsx'
@@ -125,6 +126,10 @@ function BookDetailPage() {
           />
         </div>
       </div>
+
+      {allRequest.error && (
+        <InlineError className="mt-12" message="Other books of this series could not be loaded." onRetry={allRequest.retry} />
+      )}
 
       {moreFromSeries.length > 0 && (
         <section className="mt-12">

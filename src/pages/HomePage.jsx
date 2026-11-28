@@ -25,6 +25,7 @@ import {
 import PixelDialog from '../components/common/PixelDialog.jsx'
 import Modal from '../components/common/Modal.jsx'
 import CameraButton from '../components/common/CameraButton.jsx'
+import ErrorMessage from '../components/common/ErrorMessage.jsx'
 import { BUTTON_PIXEL_PRIMARY, BUTTON_PIXEL_SECONDARY } from '../components/common/buttonStyles.js'
 import OfficeScene from '../components/office/OfficeScene.jsx'
 import NewspaperPage from '../components/home/NewspaperPage.jsx'
@@ -87,6 +88,13 @@ function HomePage() {
     [quotesRequest.data],
   )
   const games = useMemo(() => groupLocationsByGame(locationsRequest.data ?? []), [locationsRequest.data])
+
+  // The office works without data (it is drawn with code), so the page never
+  // waits for it: a short status line while loading, an error box with Retry
+  // (which repeats only the failed requests) if something could not load.
+  const requests = [castRequest, locationsRequest, booksRequest, quotesRequest]
+  const failedRequests = requests.filter((request) => request.error)
+  const retryFailed = () => failedRequests.forEach((request) => request.retry())
 
   // Which modal is open: null, or { type, index?, name? }. One Modal shows all of them.
   const [modal, setModal] = useState(null)
@@ -235,6 +243,22 @@ function HomePage() {
           doorsHintKey={doorsHintKey}
         />
       </div>
+
+      <p aria-live="polite" className="sr-only">
+        {castRequest.loading || quotesRequest.loading ? 'Loading the animatronics and the phone messages…' : ''}
+      </p>
+      {castRequest.loading && (
+        <p aria-hidden="true" className="font-display text-lg leading-none text-stone-400">
+          Connecting to the cameras…
+        </p>
+      )}
+      {failedRequests.length > 0 && (
+        <ErrorMessage
+          title="Some cameras are offline"
+          message="The animatronics, phone messages or archive numbers could not be loaded. The office still works."
+          onRetry={retryFailed}
+        />
+      )}
 
       <ul aria-label="Things to try" className="flex flex-wrap gap-2">
         {hints.map((hint) => (

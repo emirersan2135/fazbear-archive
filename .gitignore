@@ -4,9 +4,11 @@ node_modules
 # Build output (Vercel builds it again)
 dist
 
-# Local environment variables (may contain private URLs)
+# Local environment variables (may contain private URLs).
+# .env.example stays in the repo as a template.
 .env
-.env.local
+.env.*
+!.env.example
 
 # macOS folder metadata
 .DS_Store

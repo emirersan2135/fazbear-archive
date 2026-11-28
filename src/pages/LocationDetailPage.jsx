@@ -17,6 +17,7 @@ import DetailNav from '../components/common/DetailNav.jsx'
 import DetailSkeleton from '../components/common/DetailSkeleton.jsx'
 import SignalLost from '../components/common/SignalLost.jsx'
 import ErrorMessage from '../components/common/ErrorMessage.jsx'
+import InlineError from '../components/common/InlineError.jsx'
 import FavoriteButton from '../components/common/FavoriteButton.jsx'
 import SectionHeading from '../components/common/SectionHeading.jsx'
 import CameraMap from '../components/common/CameraMap.jsx'
@@ -42,9 +43,11 @@ function LocationDetailPage() {
   // Wiki description. Whether the name is ambiguous ("Freddy Fazbear's Pizza"
   // exists in several games) is only known once the full list has loaded, so
   // we wait for it: an ambiguous name must never get the exact-title article.
-  const ambiguousName = allLocations
-    ? allLocations.filter((other) => location && other.name === location.name).length > 1
-    : null
+  // If the list failed, the name counts as ambiguous (the safe search by name +
+  // game), so the summary never waits forever.
+  let ambiguousName = null
+  if (allLocations) ambiguousName = allLocations.filter((other) => location && other.name === location.name).length > 1
+  else if (allRequest.error) ambiguousName = true
   const summaryRequest = useFetch(
     (signal) =>
       location && ambiguousName !== null
@@ -167,6 +170,14 @@ function LocationDetailPage() {
             </nav>
           </div>
         </section>
+      )}
+
+      {(allRequest.error || castRequest.error) && (
+        <InlineError
+          className="mt-12"
+          message="The camera map and related records could not be loaded."
+          onRetry={() => [allRequest, castRequest].forEach((request) => request.error && request.retry())}
+        />
       )}
 
       {characters.length > 0 && (
