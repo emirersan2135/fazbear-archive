@@ -13,14 +13,38 @@ export const QUIZ_LIVES = 3
 export const ROUND_MS = 8000
 const TICK_MS = 100
 
+// Characters left out of this game. Their API images have no (or almost no)
+// transparent background, so brightness(0) turns them into a plain black box
+// instead of a shape, which is not a fair puzzle. Burntrap's image does not
+// load at all. Found by checking the alpha channel of all 53 Main Cast images
+// (28.11.2026). A fixed list is simpler and more reliable than measuring every
+// image in the browser; the other 42 are plenty for 10 rounds without repeats.
+const NO_SILHOUETTE = new Set([
+  'Shadow Freddy',
+  'Nightmare Freddy',
+  'Nightmare Bonnie',
+  'Nightmare Chica',
+  'Nightmare Fredbear',
+  'Nightmare',
+  'Circus Baby',
+  'Scrap Baby',
+  'Molten Freddy',
+  'Roxanne Wolf',
+  'Burntrap',
+])
+
+/** The characters that make a readable silhouette (API names, see above). */
+export const getQuizPool = (cast) => cast.filter((character) => !NO_SILHOUETTE.has(character.name))
+
 /**
  * All rounds of one game, decided up front (so the reducer stays pure):
  * 10 different characters, each with 4 shuffled, different display names.
  */
 export function buildQuizRounds(cast, count = QUIZ_ROUNDS) {
-  return sample(cast, count).map((character) => {
+  const pool = getQuizPool(cast)
+  return sample(pool, count).map((character) => {
     const others = sample(
-      cast.filter((other) => other.displayName !== character.displayName),
+      pool.filter((other) => other.displayName !== character.displayName),
       3,
     )
     return { character, options: shuffle([character, ...others]).map((option) => option.displayName) }

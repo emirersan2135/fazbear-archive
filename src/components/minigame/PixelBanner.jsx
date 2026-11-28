@@ -5,13 +5,18 @@ const TONES = {
   info: 'border-spotlight text-spotlight',
 }
 
+const SIZES = {
+  md: 'px-4 py-3 text-sm sm:text-lg',
+  sm: 'px-3 py-2 text-xs sm:text-sm',
+}
+
 /**
- * @param {{ text: string, tone?: 'good' | 'bad' | 'info', className?: string }} props
+ * @param {{ text: string, tone?: 'good' | 'bad' | 'info', size?: 'md' | 'sm', className?: string }} props
  */
-function PixelBanner({ text, tone = 'info', className = '' }) {
+function PixelBanner({ text, tone = 'info', size = 'md', className = '' }) {
   return (
     <p
-      className={`inline-block border-4 bg-black px-4 py-3 text-center font-pixel text-sm leading-snug motion-safe:animate-fade-in sm:text-lg ${TONES[tone]} ${className}`}
+      className={`inline-block border-4 bg-black text-center font-pixel leading-snug motion-safe:animate-fade-in ${SIZES[size]} ${TONES[tone]} ${className}`}
     >
       {text}
     </p>
