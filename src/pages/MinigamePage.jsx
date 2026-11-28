@@ -24,6 +24,8 @@ import DoorDuty from '../components/minigame/DoorDuty.jsx'
 import WhackABot from '../components/minigame/WhackABot.jsx'
 import CustomNight from '../components/minigame/CustomNight.jsx'
 import JukeboxPanel from '../components/minigame/JukeboxPanel.jsx'
+import PrizeCounterPanel from '../components/minigame/PrizeCounterPanel.jsx'
+import { useAchievements } from '../context/AchievementsContext.jsx'
 
 const COIN_DROP_MS = 600
 const GAME_COMPONENTS = { partyrun: PartyRun, doors: DoorDuty, whack: WhackABot, custom: CustomNight }
@@ -50,6 +52,8 @@ function MinigamePage() {
   const activeGame = findPlayableGame(gameParam)
   const [insertingId, setInsertingId] = useState(null)
   const [jukeboxOpen, setJukeboxOpen] = useState(false)
+  const [prizesOpen, setPrizesOpen] = useState(false)
+  const { prizes } = useAchievements()
   const jukebox = useChiptune()
 
   function closeJukebox() {
@@ -88,11 +92,17 @@ function MinigamePage() {
           onPlay={insertCoin}
           jukeboxPlaying={jukebox.playing !== null}
           onOpenJukebox={() => setJukeboxOpen(true)}
+          prizes={prizes}
+          onOpenPrizes={() => setPrizesOpen(true)}
         />
       </AsyncContent>
 
       <Modal open={jukeboxOpen} onClose={closeJukebox} title="Jukebox" size="md">
         <JukeboxPanel playing={jukebox.playing} soundOn={jukebox.soundOn} onPlay={jukebox.play} onStop={jukebox.stop} />
+      </Modal>
+
+      <Modal open={prizesOpen} onClose={() => setPrizesOpen(false)} title="Prize counter" size="lg">
+        <PrizeCounterPanel prizes={prizes} castByName={castByName} />
       </Modal>
 
       {/* The game opens once the Main Cast is loaded (also for a direct ?game= link) */}

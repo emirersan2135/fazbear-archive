@@ -32,6 +32,8 @@ import ClassifiedsPage from '../components/home/ClassifiedsPage.jsx'
 import NightShiftContract from '../components/home/NightShiftContract.jsx'
 import PhoneGuyCall from '../components/home/PhoneGuyCall.jsx'
 import EmployeeHandbook from '../components/home/EmployeeHandbook.jsx'
+import GlitchingTitle from '../components/home/GlitchingTitle.jsx'
+import StarRow from '../components/achievements/StarRow.jsx'
 import CharacterFileModal from '../components/home/CharacterFileModal.jsx'
 
 // "Five Nights at Freddy's Wiki: Survive the Night, Uncover the Truth" -> two lines.
@@ -196,8 +198,10 @@ function HomePage() {
     <div className="space-y-5">
       {/* 8-bit title bar: title, subtitle and one tidy row of buttons below them */}
       <header>
-        <h1 className="font-pixel text-lg leading-snug text-spotlight sm:text-2xl">{TITLE}</h1>
+        <GlitchingTitle text={TITLE} className="font-pixel text-lg leading-snug text-spotlight sm:text-2xl" />
         <p className="mt-2 font-display text-2xl leading-none text-stone-200 sm:text-3xl">{SUBTITLE}</p>
+        {/* Seven stars, like the title screen of the game (opens "Night records") */}
+        <StarRow />
         {/* One column at 360px, two columns on wider phones, one row from sm up */}
         <div className="mt-4 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
           <Link to="/animatronics" className={BUTTON_PIXEL_PRIMARY}>

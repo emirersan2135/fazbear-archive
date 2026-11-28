@@ -12,6 +12,7 @@ import { getDefenseForCharacter } from '../../utils/defenses.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
 import { playMusicBoxArpeggio, playWindTick } from '../../utils/sound.js'
 import { useSound } from '../../context/SoundContext.jsx'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 import { useTimedSequence } from '../../hooks/useTimedSequence.js'
 import { useHoldToFill } from '../../hooks/useHoldToFill.js'
 
@@ -117,6 +118,8 @@ function DefenseFeed({ character, camLabel }) {
   const { step, stepIndex, running, start } = useTimedSequence(steps)
   // Global sound setting (navbar speaker), shared with the phone ring.
   const { soundOn } = useSound()
+  // "Survival expert" star: every defense used once.
+  const { recordDefense } = useAchievements()
 
   // Music box only: press-and-hold winding. Full -> the calm sequence starts.
   const winder = useHoldToFill({
@@ -124,6 +127,7 @@ function DefenseFeed({ character, camLabel }) {
     disabled: running,
     onComplete: () => {
       if (soundOn) playMusicBoxArpeggio()
+      recordDefense('musicBox')
       start()
     },
   })
@@ -191,7 +195,14 @@ function DefenseFeed({ character, camLabel }) {
             disabled={running}
           />
         ) : (
-          <DefenseButton defense={defense} onClick={start} disabled={running} />
+          <DefenseButton
+            defense={defense}
+            onClick={() => {
+              recordDefense(defense.id)
+              start()
+            }}
+            disabled={running}
+          />
         )}
       </div>
       <p className="mt-2 text-sm text-stone-400">{defense.description}</p>

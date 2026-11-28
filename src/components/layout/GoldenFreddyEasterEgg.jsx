@@ -15,6 +15,7 @@ import { prefersReducedMotion } from '../../utils/motion.js'
 import { useFetch } from '../../hooks/useFetch.js'
 import GoldenFreddyJumpscare from './GoldenFreddyJumpscare.jsx'
 import { pickRandom } from '../../utils/random.js'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 
 const STORAGE_KEY = 'fazbear-golden-freddy:v1' // "rolled" or "dismissed"
 const CHANCE = 1 / 8
@@ -66,6 +67,7 @@ function shouldAppear() {
 }
 
 function GoldenFreddyEasterEgg() {
+  const { unlock } = useAchievements()
   const [appears] = useState(shouldAppear)
   const [corner] = useState(() => pickRandom(CORNER_CLASSES))
   const [delayOver, setDelayOver] = useState(false)
@@ -117,6 +119,7 @@ function GoldenFreddyEasterEgg() {
   }, [jumpscareActive])
 
   function handleClick() {
+    unlock('golden') // "IT'S ME" star
     writeSessionFlag('dismissed') // never again this session
     setPhase('face')
   }

@@ -1,6 +1,6 @@
 // /animatronics/:id: one animatronic with its camera feed + defense detail,
 // facts, recorded messages (quotes) and related Main Cast characters.
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { NotFoundError, getAllCharacters, getCharacter, getCharacterBio, getQuotesBy } from '../services/api.js'
 import { getGameForCharacter, getWikiTitle, pickMainCast } from '../utils/mainCast.js'
 import { hasRecordedMessages } from '../utils/characterFilters.js'
@@ -16,6 +16,7 @@ import DetailSkeleton from '../components/common/DetailSkeleton.jsx'
 import SignalLost from '../components/common/SignalLost.jsx'
 import ErrorMessage from '../components/common/ErrorMessage.jsx'
 import FavoriteButton from '../components/common/FavoriteButton.jsx'
+import { BUTTON_QUIET } from '../components/common/buttonStyles.js'
 import SectionHeading from '../components/common/SectionHeading.jsx'
 import Tag from '../components/common/Tag.jsx'
 import ColorSwatches from '../components/common/ColorSwatches.jsx'
@@ -96,16 +97,21 @@ function CharacterDetailPage() {
                 <p className="mt-1 font-display text-xl leading-none text-stone-400">a.k.a. {character.name}</p>
               )}
             </div>
-            <FavoriteButton
-              size="md"
-              item={{
-                kind: 'animatronic',
-                id: character.id,
-                name: character.displayName,
-                subtitle: character.type,
-                img: character.img,
-              }}
-            />
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <Link to={`/compare?a=${character.id}`} className={BUTTON_QUIET}>
+                Compare
+              </Link>
+              <FavoriteButton
+                size="md"
+                item={{
+                  kind: 'animatronic',
+                  id: character.id,
+                  name: character.displayName,
+                  subtitle: character.type,
+                  img: character.img,
+                }}
+              />
+            </div>
           </div>
 
           <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 border-t border-stage-700 pt-6">

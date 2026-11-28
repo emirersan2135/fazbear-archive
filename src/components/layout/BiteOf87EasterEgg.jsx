@@ -8,12 +8,17 @@
 import { useState } from 'react'
 import { useKeySequence } from '../../hooks/useKeySequence.js'
 import GlitchOverlay from '../common/GlitchOverlay.jsx'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 
 function BiteOf87EasterEgg() {
   const [visible, setVisible] = useState(false)
+  const { unlock } = useAchievements()
 
   // useKeySequence keeps the latest callback itself, so an inline function is fine.
-  useKeySequence('1987', () => setVisible(true))
+  useKeySequence('1987', () => {
+    setVisible(true)
+    unlock('bite') // "The Bite of '87" star
+  })
 
   return (
     <GlitchOverlay visible={visible} text="THE BITE OF '87" durationMs={1000} onDone={() => setVisible(false)} />

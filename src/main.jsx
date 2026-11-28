@@ -6,6 +6,7 @@ import App from './App.jsx'
 import { FavoritesProvider } from './context/FavoritesContext.jsx'
 import { GuardProvider } from './context/GuardContext.jsx'
 import { SoundProvider } from './context/SoundContext.jsx'
+import { AchievementsProvider } from './context/AchievementsContext.jsx'
 // Global styles: Tailwind, theme tokens, custom utilities.
 import './index.css'
 
@@ -20,7 +21,10 @@ createRoot(document.getElementById('root')).render(
         <GuardProvider>
           {/* Global sound setting (navbar speaker): phone ring and music box */}
           <SoundProvider>
-            <App />
+            {/* Stars and arcade prizes (whole site, saved in the browser) */}
+            <AchievementsProvider>
+              <App />
+            </AchievementsProvider>
           </SoundProvider>
         </GuardProvider>
       </FavoritesProvider>

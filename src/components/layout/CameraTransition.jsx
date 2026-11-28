@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { getCameraForPath } from '../../utils/cameras.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 
 const TRANSITION_MS = 350
 
@@ -16,6 +17,10 @@ function CameraTransition() {
   // Only the pathname: changing ?q= or filters is not a camera switch.
   const { pathname } = useLocation()
   const [visible, setVisible] = useState(false)
+  const { visitCamera } = useAchievements()
+
+  // "All cameras checked" star: every page change counts as checking that camera.
+  useEffect(() => visitCamera(getCameraForPath(pathname).id), [pathname, visitCamera])
 
   useEffect(() => {
     // Runs on the first load and on every pathname change.

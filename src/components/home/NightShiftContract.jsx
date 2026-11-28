@@ -5,6 +5,7 @@
 import { useEffect, useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGuard } from '../../context/GuardContext.jsx'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 import { cleanGuardName, validateGuardName } from '../../utils/guardName.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
 
@@ -68,6 +69,7 @@ function Pen() {
  */
 function NightShiftContract({ onClose }) {
   const { guard, signContract, clearGuard } = useGuard()
+  const { unlock } = useAchievements()
   const navigate = useNavigate()
   const inputId = useId()
   const errorId = useId()
@@ -90,6 +92,7 @@ function NightShiftContract({ onClose }) {
     setError(problem)
     if (problem) return
     signContract(name) // saved in this browser only
+    unlock('contract') // "Night shift signed" star
     setPhase('signing')
   }
 

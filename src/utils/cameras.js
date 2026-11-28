@@ -57,7 +57,10 @@ export const MAP_OFFICE = { x: 50, y: 85, label: 'YOU', to: '/' }
 
 // Sections that have a camera but no button in the navbar (opened from links on
 // other pages). Only used to label them in the camera transition and PageHeader.
-export const EXTRA_CAMERAS = [{ id: '07', path: '/timeline', label: 'Timeline', feedName: 'RECORDS ROOM' }]
+export const EXTRA_CAMERAS = [
+  { id: '07', path: '/timeline', label: 'Timeline', feedName: 'RECORDS ROOM' },
+  { id: '08', path: '/compare', label: 'Compare', feedName: 'BACKSTAGE' },
+]
 
 // Shown for unknown paths (the 404 page).
 export const SIGNAL_LOST_CAMERA = { id: '??', path: null, label: 'Signal lost', feedName: 'NO SIGNAL' }

@@ -12,6 +12,7 @@ import BooksPage from './pages/BooksPage.jsx'
 import BookDetailPage from './pages/BookDetailPage.jsx'
 import FavoritesPage from './pages/FavoritesPage.jsx'
 import TimelinePage from './pages/TimelinePage.jsx'
+import ComparePage from './pages/ComparePage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
 // The arcade (four games, the jukebox) is the biggest page, so its code is
@@ -45,6 +46,7 @@ function App() {
         />
         <Route path="/favorites" element={<FavoritesPage />} />
         <Route path="/timeline" element={<TimelinePage />} />
+        <Route path="/compare" element={<ComparePage />} />
         {/* Any other URL: 404 page */}
         <Route path="*" element={<NotFoundPage />} />
       </Route>

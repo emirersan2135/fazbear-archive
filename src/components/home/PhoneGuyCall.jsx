@@ -11,6 +11,7 @@ import { useEffect, useState } from 'react'
 import PixelDialog from '../common/PixelDialog.jsx'
 import { BUTTON_PIXEL, BUTTON_PIXEL_GO } from '../common/buttonStyles.js'
 import { usePhoneRing } from '../../hooks/usePhoneRing.js'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 
 const DECLINE_CLOSE_MS = 1200
 
@@ -36,6 +37,7 @@ function PhoneGuyCall({ messages, onClose }) {
   const [status, setStatus] = useState('ringing') // ringing | answered | declined
   // Rings only while the status is "ringing"; Answer/Decline/closing stop it.
   const { needsTap, enableSound } = usePhoneRing(status === 'ringing')
+  const { unlock } = useAchievements()
 
   // "Call declined." stays for a moment, then the modal closes.
   useEffect(() => {
@@ -51,6 +53,7 @@ function PhoneGuyCall({ messages, onClose }) {
         speaker="PHONE GUY"
         nextLabel="Next message"
         msPerChar={28}
+        onEnd={() => unlock('phone')} // "Message received" star
         endContent={
           <>
             <span className="font-pixel text-[10px] text-stone-400 sm:text-xs">End of recorded messages.</span>

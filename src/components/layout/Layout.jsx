@@ -10,6 +10,7 @@ import ScrollToTop from './ScrollToTop.jsx'
 import CameraTransition from './CameraTransition.jsx'
 import GoldenFreddyEasterEgg from './GoldenFreddyEasterEgg.jsx'
 import BiteOf87EasterEgg from './BiteOf87EasterEgg.jsx'
+import AchievementToast from '../achievements/AchievementToast.jsx'
 
 function Layout() {
   return (
@@ -43,6 +44,7 @@ function Layout() {
       <CameraTransition />
       <GoldenFreddyEasterEgg />
       <BiteOf87EasterEgg />
+      <AchievementToast />
     </div>
     </CameraMapProvider>
   )

@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useCustomNight } from '../../hooks/useCustomNight.js'
 import { useSoundEffects } from '../../hooks/useSoundEffects.js'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 import { usePageVisible } from '../../hooks/usePageVisible.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
 import { DEFAULT_PICKS, NIGHT_COUNT, encodeResult, hourLabel, requiredRoll } from '../../utils/customNight.js'
@@ -32,6 +33,7 @@ function CustomNight({ cast, best, onFinish, onExit }) {
   const visible = usePageVisible()
   const { state, start, defendDoor, nextNight, setSpeed, togglePause, backToSetup } = useCustomNight({ visible })
   const playSound = useSoundEffects()
+  const { reportGameResult } = useAchievements()
   const reducedMotion = prefersReducedMotion()
   const [bestAtStart, setBestAtStart] = useState(best)
   // The setup the player is editing (kept when playing again).
@@ -53,6 +55,8 @@ function CustomNight({ cast, best, onFinish, onExit }) {
     if (state.lastRoll) playSound(state.lastRoll.ok ? 'correct' : 'wrong')
   }, [state.lastRoll, playSound])
   useEffect(() => {
+    // Stars and prizes: nights survived so far and the chosen AI levels.
+    if (['nightDone', 'won', 'over'].includes(phase)) reportGameResult('custom', { nights: state.nightsSurvived, ais: state.picks.map((pick) => pick.ai) })
     if (phase === 'defend') playSound('footsteps')
     if (phase === 'nightDone') playSound('chime')
     if (phase === 'won') playSound('chime')

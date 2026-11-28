@@ -11,7 +11,8 @@
 // rooms of this site's camera map: the stage, the dining area, Pirate Cove,
 // the halls, the kitchen and the party rooms.
 import { useEffect, useRef, useState } from 'react'
-import { usePartyRun, LEVEL_COUNT } from '../../hooks/usePartyRun.js'
+import { usePartyRun, LEVEL_COUNT, START_LIVES } from '../../hooks/usePartyRun.js'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 import { useSoundEffects } from '../../hooks/useSoundEffects.js'
 import { usePageVisible } from '../../hooks/usePageVisible.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
@@ -65,6 +66,7 @@ function PartyRun({ cast, best, onFinish, onExit }) {
   const visible = usePageVisible()
   const { state, press, release, start, togglePause, nextLevel, restart } = usePartyRun({ visible })
   const playSound = useSoundEffects()
+  const { reportGameResult } = useAchievements()
   const reducedMotion = prefersReducedMotion()
   const [bestAtStart, setBestAtStart] = useState(best)
   const castByName = new Map(cast.map((character) => [character.name, character]))
@@ -86,6 +88,8 @@ function PartyRun({ cast, best, onFinish, onExit }) {
     if (events.hit + events.upset > 0) playSound('hit')
   }, [events.hit, events.upset, playSound])
   useEffect(() => {
+    // Stars and prizes: levels finished so far, and whether no life was lost.
+    if (['levelDone', 'won', 'over'].includes(phase)) reportGameResult('partyrun', { levelsDone: phase === 'won' ? LEVEL_COUNT : phase === 'levelDone' ? state.levelIndex + 1 : state.levelIndex, perfect: state.lives === START_LIVES })
     if (phase === 'levelDone') playSound('levelComplete')
     if (phase === 'won') playSound('chime')
     if (phase === 'over') playSound('gameOver')

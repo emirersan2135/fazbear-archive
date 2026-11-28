@@ -5,7 +5,7 @@
 // Accessibility: "Read all" shows every page at once (nothing is hidden behind
 // clicks). While typing, the visible text is hidden from screen readers and the
 // full page is announced once through a live region instead.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTypewriter } from '../../hooks/useTypewriter.js'
 import { BUTTON_PIXEL as PIXEL_BUTTON } from './buttonStyles.js'
 
@@ -18,6 +18,7 @@ import { BUTTON_PIXEL as PIXEL_BUTTON } from './buttonStyles.js'
  *   msPerChar?: number,
  *   allowReadAll?: boolean,
  *   textClassName?: string,      // size of the paragraph text
+ *   onEnd?: () => void,          // called once when the end is reached (last page typed, or "Read all")
  * }} props
  */
 function PixelDialog({
@@ -28,6 +29,7 @@ function PixelDialog({
   msPerChar = 25,
   allowReadAll = true,
   textClassName = 'text-xl sm:text-2xl',
+  onEnd,
 }) {
   const [pageIndex, setPageIndex] = useState(0)
   const [readAll, setReadAll] = useState(false)
@@ -35,6 +37,16 @@ function PixelDialog({
   const page = pages[safeIndex] ?? ''
   const { shown, done, skip } = useTypewriter(page, msPerChar)
   const isLast = safeIndex >= pages.length - 1
+
+  // The end is reached: tell the parent (e.g. the phone call star).
+  const ended = pages.length > 0 && (readAll || (done && isLast))
+  const onEndRef = useRef(onEnd)
+  useEffect(() => {
+    onEndRef.current = onEnd
+  })
+  useEffect(() => {
+    if (ended) onEndRef.current?.()
+  }, [ended])
 
   // One action for the button and for Enter/Space: finish typing, else go on.
   function advance() {

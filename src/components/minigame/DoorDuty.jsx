@@ -10,6 +10,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useDoorDuty, formatHour, DUTY_LIVES, NIGHT_MS } from '../../hooks/useDoorDuty.js'
 import { useSoundEffects } from '../../hooks/useSoundEffects.js'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 import { usePageVisible } from '../../hooks/usePageVisible.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
 import { formatScore } from '../../utils/arcadeGames.js'
@@ -38,6 +39,7 @@ function DoorDuty({ cast, best, onFinish, onExit }) {
   const visible = usePageVisible()
   const { state, hour, toggleDoor, toggleLight, restart } = useDoorDuty(castNames, { paused: !visible })
   const playSound = useSoundEffects()
+  const { reportGameResult } = useAchievements()
   const reducedMotion = prefersReducedMotion()
   const [bestAtStart, setBestAtStart] = useState(best)
   const actions = { toggleDoor, toggleLight }
@@ -57,6 +59,7 @@ function DoorDuty({ cast, best, onFinish, onExit }) {
   }, [state.caught, playSound])
   useEffect(() => {
     if (state.phase === 'playing') return
+    reportGameResult('doors', { won: state.phase === 'won', perfect: state.lives === DUTY_LIVES }) // stars and prizes
     playSound(state.phase === 'won' ? 'chime' : 'gameOver')
     onFinish(state.score)
     // Only once per finished night.

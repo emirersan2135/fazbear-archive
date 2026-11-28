@@ -2,7 +2,7 @@
 // Search, filters and sort live in the URL, so a refresh or a shared link
 // shows exactly the same list.
 import { useMemo } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { getAllCharacters } from '../services/api.js'
 import { pickMainCast } from '../utils/mainCast.js'
 import {
@@ -21,7 +21,7 @@ import { useDebouncedUrlSearch, useUrlParam } from '../hooks/useUrlState.js'
 import { useLocalPagination } from '../hooks/useLocalPagination.js'
 import { useDocumentTitle } from '../hooks/useDocumentTitle.js'
 import PageHeader from '../components/common/PageHeader.jsx'
-import { BUTTON_SPOTLIGHT } from '../components/common/buttonStyles.js'
+import { BUTTON_QUIET, BUTTON_SPOTLIGHT } from '../components/common/buttonStyles.js'
 import FilterBar from '../components/common/FilterBar.jsx'
 import SearchBar from '../components/common/SearchBar.jsx'
 import SelectFilter from '../components/common/SelectFilter.jsx'
@@ -108,6 +108,9 @@ function CharactersPage() {
         <button type="button" onClick={openRandom} disabled={mainCast.length === 0} className={BUTTON_SPOTLIGHT}>
           Random animatronic
         </button>
+        <Link to="/compare" className={BUTTON_QUIET}>
+          Compare two
+        </Link>
       </PageHeader>
 
       <FilterBar

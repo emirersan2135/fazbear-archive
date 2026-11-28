@@ -1,7 +1,7 @@
 // The Fazbear Arcade room, drawn with CSS and SVG: a dark brick wall with a
 // checkered stripe, a blue/black tiled floor in perspective, a green neon
 // "ARCADE" sign, a neon ring around Freddy's API image, a "PARTY!" poster, a
-// "PRIZES!" machine with pixel API images on its shelves, a jukebox, a bench
+// "PRIZES!" prize counter (plushies you win in the games), a jukebox, a bench
 // and the four cabinets. Colored light pools on the floor and faint film grain.
 // The only characters in the room are the API's own images.
 //
@@ -22,8 +22,6 @@ const CABINET_BOXES = [
   { x: 67, y: 27, w: 13, h: 67 },
   { x: 82, y: 27, w: 13, h: 67 },
 ]
-// Characters on the prize shelves (display names; missing ones are skipped).
-const PRIZE_NAMES = ['Freddy Fazbear', 'Bonnie', 'Chica', 'Foxy', 'Toy Chica', 'Balloon Boy']
 
 /** Dark brick wall as an SVG pattern (two rows of offset bricks). */
 function BrickWall() {
@@ -42,25 +40,50 @@ function BrickWall() {
   )
 }
 
-/** The glass "PRIZES!" machine with pixel API images on three shelves. */
-function PrizeMachine({ prizes }) {
-  const shelves = [prizes.slice(0, 2), prizes.slice(2, 4), prizes.slice(4, 6)]
+/**
+ * The glass "PRIZES!" counter (a button): 8 slots on 4 shelves, one per prize
+ * (see prizes.js). Won prizes show the plush (a pixelated API image) with a
+ * soft glow; locked ones the same image dark and blurred with a "?" on top
+ * (never a pure black shape: some API images are opaque rectangles).
+ */
+function PrizeMachine({ prizes, castByName, onOpen }) {
+  const wonCount = prizes.filter((prize) => prize.won).length
+  const shelves = [prizes.slice(0, 2), prizes.slice(2, 4), prizes.slice(4, 6), prizes.slice(6, 8)]
   return (
-    <div aria-hidden="true" className="absolute top-[24%] left-[3%] z-10 h-[64%] w-[13%] border-[0.3cqw] border-black bg-[#5b1218] p-[0.6cqw]">
-      <p className="mb-[0.5cqw] text-center font-pixel text-[1cqw] text-yellow-300 [text-shadow:0_0_0.8cqw_rgb(253_224_71/0.8)]">PRIZES!</p>
-      <div className="relative flex h-[82%] flex-col justify-around border-[0.3cqw] border-stone-700 bg-[#0d0f18]">
+    <button
+      type="button"
+      onClick={onOpen}
+      aria-label={`Prize counter, ${wonCount} of ${prizes.length} prizes won`}
+      className="group absolute top-[24%] left-[3%] z-10 h-[64%] w-[13%] cursor-pointer border-[0.3cqw] border-black bg-[#5b1218] p-[0.6cqw] focus-visible:outline-[0.3cqw] focus-visible:outline-offset-[0.4cqw] focus-visible:outline-monitor"
+    >
+      <span aria-hidden="true" className="mb-[0.5cqw] block text-center font-pixel text-[1cqw] text-yellow-300 [text-shadow:0_0_0.8cqw_rgb(253_224_71/0.8)] group-hover:brightness-125">
+        PRIZES!
+      </span>
+      <span aria-hidden="true" className="relative flex h-[82%] flex-col justify-around border-[0.3cqw] border-stone-700 bg-[#0d0f18]">
         {shelves.map((shelf, index) => (
-          <div key={index} className="flex items-end justify-around border-b-[0.4cqw] border-stone-500 px-[0.4cqw]">
-            {shelf.map((character) => (
-              <PixelatedImage key={character.id} path={character.img} width={16} className="h-[5cqw] w-auto" />
-            ))}
-          </div>
+          <span key={index} className="flex items-end justify-around border-b-[0.4cqw] border-stone-500 px-[0.4cqw]">
+            {shelf.map((prize) => {
+              const character = castByName.get(prize.plush)
+              return (
+                <span key={prize.id} className="relative grid h-[4cqw] w-[3cqw] place-items-center">
+                  {character && (
+                    <PixelatedImage
+                      path={character.img}
+                      width={16}
+                      className={`h-full w-auto ${prize.won ? 'drop-shadow-[0_0_0.5cqw_rgb(253_224_71/0.8)]' : 'blur-[1px] brightness-[0.3]'}`}
+                    />
+                  )}
+                  {!prize.won && <span className="absolute font-pixel text-[0.9cqw] text-stone-300">?</span>}
+                </span>
+              )
+            })}
+          </span>
         ))}
         {/* Glass reflection */}
         <span className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,rgb(255_255_255/0.12),transparent_35%,transparent_60%,rgb(255_255_255/0.06))]" />
-      </div>
-      <div className="mx-auto mt-[0.5cqw] h-[4%] w-1/3 bg-black" />
-    </div>
+      </span>
+      <span aria-hidden="true" className="mx-auto mt-[0.5cqw] block h-[4%] w-1/3 bg-black" />
+    </button>
   )
 }
 
@@ -72,11 +95,12 @@ function PrizeMachine({ prizes }) {
  *   onPlay: (game: object) => void,
  *   jukeboxPlaying: boolean,
  *   onOpenJukebox: () => void,
+ *   prizes: Array<{ id: string, plush: string, won: boolean }>,
+ *   onOpenPrizes: () => void,
  * }} props
  */
-function ArcadeRoom({ castByName, bestScores, insertingId, onPlay, jukeboxPlaying, onOpenJukebox }) {
+function ArcadeRoom({ castByName, bestScores, insertingId, onPlay, jukeboxPlaying, onOpenJukebox, prizes, onOpenPrizes }) {
   const freddy = castByName.get('Freddy Fazbear')
-  const prizes = PRIZE_NAMES.map((name) => castByName.get(name)).filter(Boolean)
 
   return (
     <WideScene sceneClassName="bg-[#07060a]">
@@ -116,7 +140,7 @@ function ArcadeRoom({ castByName, bestScores, insertingId, onPlay, jukeboxPlayin
         </div>
       )}
 
-      <PrizeMachine prizes={prizes} />
+      <PrizeMachine prizes={prizes} castByName={castByName} onOpen={onOpenPrizes} />
 
       {/* Jukebox between the prize machine and the cabinets, above the bench */}
       <Jukebox playing={jukeboxPlaying} onOpen={onOpenJukebox} box={{ x: 19, y: 30, w: 8, h: 37 }} />

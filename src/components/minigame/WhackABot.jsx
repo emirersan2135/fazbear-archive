@@ -9,6 +9,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useWhackABot, ROUND_MS, WHACK_LIVES } from '../../hooks/useWhackABot.js'
 import { useSoundEffects } from '../../hooks/useSoundEffects.js'
+import { useAchievements } from '../../context/AchievementsContext.jsx'
 import { usePageVisible } from '../../hooks/usePageVisible.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
 import { formatScore } from '../../utils/arcadeGames.js'
@@ -37,6 +38,7 @@ function WhackABot({ cast, best, onFinish, onExit }) {
   const visible = usePageVisible()
   const { state, whackHole, start, togglePause, restart } = useWhackABot(heads.length, { visible })
   const playSound = useSoundEffects()
+  const { reportGameResult } = useAchievements()
   const reducedMotion = prefersReducedMotion()
   const [bestAtStart, setBestAtStart] = useState(best)
   const { phase, paused, events } = state
@@ -53,6 +55,7 @@ function WhackABot({ cast, best, onFinish, onExit }) {
   }, [events.golden, playSound])
   useEffect(() => {
     if (phase !== 'over') return
+    reportGameResult('whack', { score: state.score, lives: state.lives, goldenHits: events.golden }) // stars and prizes
     playSound(state.lostReason === 'time' ? 'chime' : 'gameOver')
     onFinish(state.score)
     // eslint-disable-next-line react-hooks/exhaustive-deps
