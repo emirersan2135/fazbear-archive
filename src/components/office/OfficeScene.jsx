@@ -11,21 +11,20 @@
 // Sizes use container query units (cqw = 1% of the scene's width), so the
 // whole scene scales like one picture. All state lives in one useReducer.
 //
-// Layers (z-index): walls, grime and desk (0-20) -> darkness: tint, lamp
+// Layers (z-index): walls and grime (0-10), Freddy and Bonnie (15), the desk
+// in front of them (16-20) -> darkness: tint, lamp
 // light, vignette, power dips, film grain (25-30) -> everything clickable
-// (35, with a glow outline) -> power indicator and hint (40).
+// (35, with a thin outline) -> power indicator (40).
 import { useEffect, useReducer, useRef } from 'react'
-import ApiImage from '../common/ApiImage.jsx'
-import { BUTTON_PIXEL } from '../common/buttonStyles.js'
+import { BUTTON_PIXEL_SECONDARY } from '../common/buttonStyles.js'
 import { prefersReducedMotion } from '../../utils/motion.js'
-import { useLocalStorage } from '../../hooks/useLocalStorage.js'
 import OfficeDoorway from './OfficeDoorway.jsx'
 import DoorPanel from './DoorPanel.jsx'
 import OfficeWall from './OfficeWall.jsx'
 import OfficeDesk from './OfficeDesk.jsx'
 import OfficeGrime from './OfficeGrime.jsx'
 import OfficeObject from './OfficeObject.jsx'
-import GlowingEyes from './GlowingEyes.jsx'
+import AnimatronicBust from './AnimatronicBust.jsx'
 import { DOORWAY_CHARACTER, EYES, getUsage, initialOfficeState, officeReducer } from './officeState.js'
 
 const POKE_RETURN_MS = 4500
@@ -34,13 +33,17 @@ const DRAIN_EVERY_MS = 6000
 const randomReturnDelay = () => 6000 + Math.random() * 4000 // 6-10 s
 // Usage bar colors like the game: green, green, yellow, red, red.
 const USAGE_COLORS = ['bg-monitor', 'bg-monitor', 'bg-spotlight', 'bg-alarm', 'bg-alarm']
-const HINT_KEY = 'fazbear-office-hint:v1'
-const validateDismissed = (value) => (typeof value === 'boolean' ? value : undefined)
 
-// Freddy and Bonnie stand in the middle of the room (author's placement).
+// Freddy and Bonnie stand in the middle of the room (author's placement),
+// behind the desk but with face and upper body above the monitor line:
+// Bonnie between the clippings (end x 30.5) and the fan (from x 41.5), above
+// the MAP monitor (from y 57); Freddy between the right monitor (ends x 66)
+// and the right door panel (from x 77.6), below HELP WANTED (ends y 24) and
+// above the phone (from y 72). Their boxes touch no clickable object.
+// A 3:4 portrait w% wide is w * 16/9 * 4/3 ≈ 2.37w% of the scene tall.
 const STANDING = [
-  { name: 'bonnie', box: { x: 29, y: 43, w: 12 } },
-  { name: 'freddy', box: { x: 59, y: 42, w: 12.5 } },
+  { name: 'bonnie', box: { x: 30.6, y: 31, w: 10.8 } },
+  { name: 'freddy', box: { x: 66.2, y: 38, w: 11.2 } },
 ]
 
 /**
@@ -68,7 +71,6 @@ function OfficeScene({
   doorsHintKey,
 }) {
   const [state, dispatch] = useReducer(officeReducer, initialOfficeState)
-  const [hintDismissed, setHintDismissed] = useLocalStorage(HINT_KEY, false, validateDismissed)
   const reducedMotion = prefersReducedMotion()
   const scrollRef = useRef(null)
   const leftDoorRef = useRef(null)
@@ -145,7 +147,7 @@ function OfficeScene({
           <OfficeGrime />
           <OfficeWall band={cast} onOpenClipping={onOpenClipping} onOpenHelpWanted={onOpenHelpWanted} />
 
-          {/* Freddy and Bonnie in the shadows: click them to open their file */}
+          {/* Freddy and Bonnie in the shadows: hover shines the flashlight, click opens their file */}
           {STANDING.map(({ name, box }) => {
             const character = cast[name]
             if (!character) return null
@@ -157,7 +159,8 @@ function OfficeScene({
                 ariaLabel={`${character.displayName} is standing in the dark. Open the personnel file.`}
                 onClick={() => openCharacter(name)}
                 box={box}
-                glow="spotlight"
+                outlined={false}
+                layer="z-15"
                 inactive={away}
               >
                 <span
@@ -167,10 +170,7 @@ function OfficeScene({
                       : 'opacity-100 transition-opacity duration-700'
                   }`}
                 >
-                  <span className="relative block mask-[linear-gradient(to_bottom,black_60%,transparent_100%)]">
-                    <ApiImage path={character.img} alt="" aspect="portrait" fit="cover" imgClassName="brightness-[0.4]" />
-                    <GlowingEyes eyes={EYES[name]} visible={away} />
-                  </span>
+                  <AnimatronicBust character={character} eyes={EYES[name]} eyesVisible={away} darkness="brightness-90" />
                 </span>
               </OfficeObject>
             )
@@ -243,21 +243,6 @@ function OfficeScene({
           {/* 5) Faint film grain over the whole scene */}
           <div aria-hidden="true" className="tv-static pointer-events-none absolute inset-[-10%] z-30 opacity-40 motion-safe:animate-noise" />
 
-          {/* First visit: what can be clicked (dismissed for good with ✕) */}
-          {!hintDismissed && (
-            <div className="absolute top-[1.5%] left-1/2 z-40 flex -translate-x-1/2 items-center gap-[0.8cqw] border-2 border-monitor bg-black/90 py-[0.3cqw] pl-[1cqw] font-pixel text-[0.95cqw] leading-none whitespace-nowrap text-monitor">
-              Everything that glows can be clicked
-              <button
-                type="button"
-                onClick={() => setHintDismissed(true)}
-                aria-label="Dismiss the hint"
-                className="grid min-h-8 min-w-8 place-items-center text-stone-100 hover:text-monitor focus-visible:ring-2 focus-visible:ring-monitor focus-visible:outline-none"
-              >
-                ✕
-              </button>
-            </div>
-          )}
-
           {/* Power indicator (visual only) */}
           <div className="absolute bottom-[2.5%] left-[1.5%] z-40 font-pixel text-[0.9cqw] leading-relaxed text-stone-100 [text-shadow:0_0.15cqw_0_#000]">
             <p>
@@ -285,10 +270,10 @@ function OfficeScene({
 
       {/* Turn your head on narrow screens */}
       <div className="mt-2 flex justify-between gap-2 lg:hidden">
-        <button type="button" onClick={() => look(-1)} className={BUTTON_PIXEL}>
+        <button type="button" onClick={() => look(-1)} className={BUTTON_PIXEL_SECONDARY}>
           ◀ Look left
         </button>
-        <button type="button" onClick={() => look(1)} className={BUTTON_PIXEL}>
+        <button type="button" onClick={() => look(1)} className={BUTTON_PIXEL_SECONDARY}>
           Look right ▶
         </button>
       </div>

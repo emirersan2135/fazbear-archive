@@ -1,4 +1,5 @@
-// Site footer: data source credits, fan disclaimer, course info and quick links.
+// Site footer: data source credits, fan disclaimer and the camera quick links.
+// Two columns on desktop (credits left, cameras right), stacked on phones.
 import { Link } from 'react-router-dom'
 import { CAMERAS } from '../../utils/cameras.js'
 
@@ -8,7 +9,7 @@ const EXTERNAL_LINK_CLASS =
 function Footer() {
   return (
     <footer className="border-t border-stage-700 bg-stage-900/80">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-stone-400 sm:px-6 md:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-stone-400 sm:px-6 md:grid-cols-[minmax(0,1fr)_auto] md:gap-16">
         {/* About / credits */}
         <div className="space-y-2">
           <p className="font-display text-2xl leading-none text-spotlight">Fazbear Archive</p>
@@ -27,11 +28,23 @@ function Footer() {
               GitHub
             </a>
           </p>
+          <p>
+            Character, book and location summaries:{' '}
+            <a
+              href="https://fivenightsatfreddys.fandom.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={EXTERNAL_LINK_CLASS}
+            >
+              Five Nights at Freddy&apos;s Wiki (Fandom)
+            </a>
+            , CC BY-SA.
+          </p>
           <p>Unofficial fan project. Five Nights at Freddy&apos;s © Scott Cawthon.</p>
         </div>
 
         {/* Quick links, generated from the camera config */}
-        <nav aria-label="Footer">
+        <nav aria-label="Footer" className="md:justify-self-end">
           <p className="mb-2 font-display text-xl leading-none text-monitor">Cameras</p>
           <ul className="grid grid-cols-2 gap-x-4 gap-y-1">
             {CAMERAS.map((camera) => (
@@ -46,12 +59,6 @@ function Footer() {
             ))}
           </ul>
         </nav>
-
-        {/* Course info */}
-        <div className="space-y-1 md:text-right">
-          <p className="text-stone-300">SE 3355 Web Programming · Midterm Project</p>
-          <p>Built with React &amp; Tailwind CSS</p>
-        </div>
       </div>
     </footer>
   )

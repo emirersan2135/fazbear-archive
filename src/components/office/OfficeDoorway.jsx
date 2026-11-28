@@ -1,10 +1,10 @@
 // One dark doorway of the office with its animatronic (the API portrait as a
 // bust that fades into the darkness), cobwebs, the door light and the shutter.
-// The animatronic is a glowing button that opens its personnel file; it does
-// not need the light to be on, but a closed door means it is gone.
-import ApiImage from '../common/ApiImage.jsx'
+// The animatronic is a button that opens its personnel file (hover shines the
+// flashlight on it); it does not need the door light to be on, but a closed
+// door means it is gone.
+import AnimatronicBust from './AnimatronicBust.jsx'
 import Cobweb from './Cobweb.jsx'
-import GlowingEyes from './GlowingEyes.jsx'
 import OfficeObject from './OfficeObject.jsx'
 
 /**
@@ -40,21 +40,16 @@ function OfficeDoorway({ side, character, eyes, present, lit, closed, reducedMot
           ariaLabel={`${character.displayName} is in the ${side} doorway. Open the personnel file.`}
           onClick={onOpenFile}
           box={{ x: 4, y: 18, w: 92 }}
-          glow="spotlight"
+          outlined={false}
           inactive={!present || closed}
         >
           <span className={`block transition-opacity duration-700 ${present ? 'opacity-100' : 'opacity-0'}`}>
-            {/* The bust fades into darkness at the bottom (CSS mask) */}
-            <span className="relative block mask-[linear-gradient(to_bottom,black_55%,transparent_95%)]">
-              <ApiImage
-                path={character.img}
-                alt=""
-                aspect="portrait"
-                fit="cover"
-                imgClassName={`transition-[filter] duration-200 ${lit ? 'brightness-90' : 'brightness-[0.22]'}`}
-              />
-              <GlowingEyes eyes={eyes} visible={present && !lit && !closed} />
-            </span>
+            <AnimatronicBust
+              character={character}
+              eyes={eyes}
+              eyesVisible={present && !lit && !closed}
+              darkness={lit ? 'brightness-90' : 'brightness-[0.22]'}
+            />
           </span>
         </OfficeObject>
       )}

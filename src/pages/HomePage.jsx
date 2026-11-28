@@ -25,7 +25,7 @@ import {
 import PixelDialog from '../components/common/PixelDialog.jsx'
 import Modal from '../components/common/Modal.jsx'
 import CameraButton from '../components/common/CameraButton.jsx'
-import { BUTTON_PIXEL } from '../components/common/buttonStyles.js'
+import { BUTTON_PIXEL_PRIMARY, BUTTON_PIXEL_SECONDARY } from '../components/common/buttonStyles.js'
 import OfficeScene from '../components/office/OfficeScene.jsx'
 import NewspaperPage from '../components/home/NewspaperPage.jsx'
 import ClassifiedsPage from '../components/home/ClassifiedsPage.jsx'
@@ -194,20 +194,19 @@ function HomePage() {
 
   return (
     <div className="space-y-5">
-      {/* 8-bit title bar */}
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h1 className="font-pixel text-lg leading-snug text-spotlight sm:text-2xl">{TITLE}</h1>
-          <p className="mt-2 font-display text-2xl leading-none text-stone-200 sm:text-3xl">{SUBTITLE}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/animatronics" className={`${BUTTON_PIXEL} border-spotlight text-spotlight`}>
+      {/* 8-bit title bar: title, subtitle and one tidy row of buttons below them */}
+      <header>
+        <h1 className="font-pixel text-lg leading-snug text-spotlight sm:text-2xl">{TITLE}</h1>
+        <p className="mt-2 font-display text-2xl leading-none text-stone-200 sm:text-3xl">{SUBTITLE}</p>
+        {/* One column at 360px, two columns on wider phones, one row from sm up */}
+        <div className="mt-4 grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:flex sm:flex-wrap">
+          <Link to="/animatronics" className={BUTTON_PIXEL_PRIMARY}>
             Meet the Animatronics
           </Link>
-          <button type="button" onClick={() => openClipping(0)} className={BUTTON_PIXEL}>
+          <button type="button" onClick={() => openClipping(0)} className={BUTTON_PIXEL_SECONDARY}>
             Uncover the Lore
           </button>
-          <Link to="/timeline" className={BUTTON_PIXEL}>
+          <Link to="/timeline" className={BUTTON_PIXEL_SECONDARY}>
             Explore the Timeline
           </Link>
         </div>
@@ -215,7 +214,8 @@ function HomePage() {
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {/* Brief introduction, readable without any click ("Read all" shows both pages) */}
-        <section aria-label="Introduction" className="lg:order-last">
+        {/* lg:pt-2: the dialog's pixel frame draws 8px outside its box, so this lines its top up with the scene */}
+        <section aria-label="Introduction" className="lg:order-last lg:pt-2">
           <PixelDialog pages={INTRO_BODY} speaker="WELCOME" msPerChar={14} textClassName="text-lg sm:text-xl" />
         </section>
 
@@ -235,12 +235,7 @@ function HomePage() {
       <ul aria-label="Things to try" className="flex flex-wrap gap-2">
         {hints.map((hint) => (
           <li key={hint.label}>
-            <button
-              type="button"
-              onClick={hint.onClick}
-              disabled={hint.disabled}
-              className={BUTTON_PIXEL}
-            >
+            <button type="button" onClick={hint.onClick} disabled={hint.disabled} className={BUTTON_PIXEL_SECONDARY}>
               {hint.label}
             </button>
           </li>

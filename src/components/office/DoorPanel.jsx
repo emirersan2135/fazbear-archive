@@ -1,9 +1,9 @@
 // DOOR + LIGHT button plate next to a doorway, like in FNaF 1: a red button
 // for the door and a white one for the light. Both are real toggle buttons
-// with the same glow outline as every other clickable thing in the office.
+// with the same thin outline as every other clickable thing in the office.
 
 const ROUND =
-  'grid size-[3.6cqw] min-h-8 min-w-8 place-items-center rounded-full border-[0.3cqw] border-black shadow-[inset_0_-0.4cqw_0_rgb(0_0_0/0.4),0_0.3cqw_0_rgb(0_0_0/0.6)] clickable-glow focus-visible:ring-4 focus-visible:ring-monitor focus-visible:outline-none'
+  'grid size-[3.6cqw] min-h-8 min-w-8 place-items-center rounded-full border-[0.3cqw] border-black shadow-[inset_0_-0.4cqw_0_rgb(0_0_0/0.4),0_0.3cqw_0_rgb(0_0_0/0.6)] cursor-pointer outline-1 outline-stone-200/35 hover:outline-stone-50 focus-visible:ring-4 focus-visible:ring-monitor focus-visible:outline-stone-50'
 
 /**
  * @param {{

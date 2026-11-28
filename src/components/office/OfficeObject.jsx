@@ -1,14 +1,13 @@
 // A clickable object in the office (newspaper, phone, monitor, an animatronic...):
-// a real button placed by percentages inside the scene, with a slowly pulsing
-// glow outline (so visitors see what can be clicked), a stronger glow and a
-// small pixel label on hover/focus.
-//
-// It sits above the darkness layers of the scene (z-35); its content gets the
-// same dull, faded look as the room through a CSS filter instead.
+// a real button placed by percentages inside the scene. A thin light outline
+// shows that it can be clicked; on hover/focus the outline gets brighter and a
+// small pixel label appears. It sits above the darkness layers of the scene
+// (z-35), so objects keep their own colors in the dark room.
 
-// Dull, slightly yellowed colors, like everything else in the old office.
-const GRIME_FILTER = 'sepia-30 saturate-60 brightness-80'
-const GLOW_COLORS = { monitor: '', spotlight: '[--glow-color:#f6b93b]' }
+// Objects only: the animatronics never change size and get no rectangle around them
+// (AnimatronicBust lights them and draws an oval focus marker instead).
+const OUTLINE =
+  'outline-1 outline-stone-300/30 hover:outline-stone-50/90 hover:brightness-125 focus-visible:outline-stone-50 focus-visible:ring-4 focus-visible:ring-monitor motion-safe:hover:scale-105'
 
 /**
  * @param {{
@@ -18,8 +17,9 @@ const GLOW_COLORS = { monitor: '', spotlight: '[--glow-color:#f6b93b]' }
  *   box: { x: number, y: number, w: number, h?: number }, // percent of the parent
  *   rotate?: string,        // Tailwind rotate class, e.g. "-rotate-3"
  *   tooltipBelow?: boolean,
- *   glow?: 'monitor' | 'spotlight',
- *   inactive?: boolean,     // e.g. the animatronic has left: no glow, no click, skipped by Tab
+ *   layer?: string,         // z-index classes; Freddy and Bonnie stand lower, behind the desk
+ *   outlined?: boolean,     // false for the animatronics (AnimatronicBust lights them instead)
+ *   inactive?: boolean,     // e.g. the animatronic has left: no click, skipped by Tab
  *   children: import('react').ReactNode,
  * }} props
  */
@@ -30,7 +30,8 @@ function OfficeObject({
   box,
   rotate = '',
   tooltipBelow = false,
-  glow = 'monitor',
+  layer = 'z-35 hover:z-38 focus-visible:z-38',
+  outlined = true,
   inactive = false,
   children,
 }) {
@@ -44,13 +45,11 @@ function OfficeObject({
       tabIndex={inactive ? -1 : 0}
       // Inline style only for the data-driven position and size.
       style={{ left: `${box.x}%`, top: `${box.y}%`, width: `${box.w}%`, height: box.h ? `${box.h}%` : undefined }}
-      className={`group absolute z-35 ${rotate} ${GLOW_COLORS[glow]} rounded-sm transition-transform hover:z-38 focus-visible:z-38 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-monitor ${
-        inactive ? 'pointer-events-none' : 'clickable-glow motion-safe:hover:scale-105'
+      className={`group absolute ${layer} ${rotate} ${outlined ? OUTLINE : 'focus-visible:outline-none'} cursor-pointer rounded-sm transition-[filter,transform,outline-color] ${
+        inactive ? 'pointer-events-none' : ''
       }`}
     >
-      <span className={`block size-full ${GRIME_FILTER} group-hover:brightness-110 group-focus-visible:brightness-110`}>
-        {children}
-      </span>
+      <span className="block size-full">{children}</span>
       <span
         aria-hidden="true"
         className={`pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 border-2 border-stone-100 bg-black px-[0.6cqw] py-[0.4cqw] font-pixel text-[0.85cqw] leading-none whitespace-nowrap text-stone-100 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 ${
