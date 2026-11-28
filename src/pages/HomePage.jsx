@@ -216,7 +216,7 @@ function HomePage() {
         </div>
       </header>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
         {/* Brief introduction, readable without any click ("Read all" shows both pages) */}
         {/* lg:pt-2: the dialog's pixel frame draws 8px outside its box, so this lines its top up with the scene */}
         <section aria-label="Introduction" className="lg:order-last lg:pt-2">
