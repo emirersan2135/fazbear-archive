@@ -4,7 +4,7 @@
 
 /**
  * @param {{
- *   search: import('react').ReactNode,     // the SearchBar
+ *   search?: import('react').ReactNode,    // the SearchBar (the Timeline has none)
  *   children?: import('react').ReactNode,  // SelectFilter(s), toggles...
  *   summary?: import('react').ReactNode,   // "Showing 24 of 53"
  * }} props
@@ -13,11 +13,11 @@ function FilterBar({ search, children, summary }) {
   return (
     <div className="rounded border border-stage-700 bg-stage-900/80 p-3 sm:p-4">
       {/* Full width: the search text can never be squeezed by the filters. */}
-      <div className="w-full">{search}</div>
+      {search && <div className="w-full">{search}</div>}
 
       {children && (
         // items-end: a toggle without a label lines up with the dropdowns.
-        <div className="mt-3 grid grid-cols-2 items-end gap-3 lg:grid-cols-4">{children}</div>
+        <div className="mt-3 grid first:mt-0 grid-cols-2 items-end gap-3 lg:grid-cols-4">{children}</div>
       )}
 
       {summary && (

@@ -9,12 +9,14 @@ const COLUMN_CLASSES = {
   feed: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
   // "Monitor wall": many small feeds side by side, like a wall of screens.
   wall: 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4',
+  // Timeline: the cards sit in one half of the page on desktop, so at most 3.
+  timeline: 'grid-cols-2 sm:grid-cols-3',
 }
 
 /**
  * @param {{
  *   children: import('react').ReactNode,
- *   columns?: 'default' | 'feed',
+ *   columns?: 'default' | 'feed' | 'wall' | 'timeline',
  * }} props
  */
 function CardGrid({ children, columns = 'default' }) {
